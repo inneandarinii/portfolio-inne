@@ -34,7 +34,10 @@
 
 <!-- ============ SCENE 1: HERO ============ -->
 <section class="hero" id="home">
-  <img class="hero-bg" src="./assets/bg-hero.jpg" alt="" aria-hidden="true">
+  <img class="hero-bg" id="heroBg" src="./assets/bg-hero.jpg" alt="" aria-hidden="true">
+  <!-- Latar hidup: sinar matahari + daun & rumput tertiup angin (WebGL, digambar oleh script.js).
+       Jika WebGL tidak tersedia, gambar statis di atas tetap tampil. -->
+  <canvas class="hero-bg hero-gl" id="bgCanvas" aria-hidden="true"></canvas>
   <div class="hero-shade"></div>
 
   <!-- Partikel bintang & kunang-kunang (diisi oleh script.js) -->
@@ -42,13 +45,17 @@
 
   <!-- Rubah + bintang yang mengorbit -->
   <div class="fox-stage" id="foxStage">
+    <!-- Bayangan kontak: membuat rubah terlihat duduk di tanah, bukan melayang -->
     <div class="fox-shadow"></div>
+    <div class="fox-contact"></div>
     <!-- 2 lapisan: badan (diam di tanah, bernapas) + kepala (menoleh kanan-kiri). Dibuat dari fox-sit.png -->
     <!-- Satu gambar utuh yang dilengkungkan lewat WebGL (tanpa potongan = tidak ada sobekan).
          Jika WebGL tidak tersedia, gambar statis di bawah otomatis ditampilkan. -->
     <canvas class="fox-canvas" id="foxCanvas" role="img" aria-label="Rubah kecil lucu sedang duduk"></canvas>
     <img class="fox-fallback" id="foxFallback" src="./assets/fox.webp" alt="" hidden>
     <div class="orbiters" id="orbiters" aria-hidden="true"></div>
+    <!-- Rumput di depan kaki rubah (ikut bergoyang tertiup angin) -->
+    <canvas class="grass-front" id="grassFront" aria-hidden="true"></canvas>
   </div>
 
   <div class="hero-text">
@@ -85,6 +92,23 @@
 <section class="scene" id="about"><h2>About Me (scene berikutnya)</h2></section>
 <section class="scene" id="projects"><h2>Projects</h2></section>
 <section class="scene" id="contact"><h2>Contact</h2></section>
+
+<!-- ============ POP-UP CV ============ -->
+<dialog class="cv-modal" id="cvModal" aria-labelledby="cvTitle">
+  <div class="cv-head">
+    <h2 id="cvTitle">Curriculum Vitae</h2>
+    <div class="cv-tools">
+      <a class="btn btn-gold btn-sm" id="cvDownload" href="./assets/CV_Inne_Andarini.pdf" download="CV_Inne_Andarini.pdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download
+      </a>
+      <button class="cv-close" id="cvClose" type="button" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="cv-body" id="cvBody"><p class="cv-status" id="cvStatus">Memuat CV…</p></div>
+</dialog>
 
 <script src="./script.js"></script>
 </body>
