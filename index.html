@@ -32,6 +32,14 @@
   </button>
 </header>
 
+<!-- ============ CERITA: SCENE 1 + SCENE 2 DALAM SATU LAYAR ============
+     Layar #story menempel selama #storyTrack di-scroll. Kedua scene berdampingan seperti satu dunia:
+     rubah berjalan ke kanan, kamera ikut bergeser, scene 2 (pintu ajaib) masuk dari kanan.
+     Panjang scroll diatur di style.css (.story-track). Scene baru: tambah <section> di dalam #story. -->
+<div class="story-track" id="storyTrack">
+<div class="story" id="story">
+<div class="world" id="world"><!-- scene 1 + 2 (ikut di-zoom saat rubah tiba di pintu) -->
+
 <!-- ============ SCENE 1: HERO ============ -->
 <section class="hero" id="home">
   <img class="hero-bg" id="heroBg" src="./assets/bg-hero.jpg" alt="" aria-hidden="true">
@@ -63,12 +71,13 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
     </p>
     <h1>Welcome to My Portfolio</h1>
-    <p class="role">Management System Information &amp; Application Analyst | Data Analyst | Associate Data Scientist</p>
+    <!-- tiap peran dibungkus <span> agar tidak terpotong di tengah; <br> memaksa baris kedua -->
+    <p class="role"><span>Management System Information &amp; Application Analyst</span> |<br><span>Data Analyst</span> | <span>Associate Data Scientist</span></p>
     <div class="actions">
       <a class="btn btn-gold btn-lg" href="#about">Explore My Work
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a class="btn btn-ghost" href="#about">
+      <a class="btn btn-ghost" href="#about" id="scrollHint">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         Scroll to explore
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -76,20 +85,43 @@
     </div>
   </div>
 
-  <button class="pill pill-left" id="soundBtn" type="button" aria-pressed="true">
-    <span id="soundLabel">Sound: On</span>
-    <svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </button>
-  <button class="pill pill-right" id="interactBtn" type="button" aria-pressed="false">
-    Interactive Mode
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>
-  </button>
 </section>
+
+<!-- ============ SCENE 2: ABOUT ME (pintu ajaib) ============ -->
+<section class="hero about" id="about">
+  <img class="hero-bg about-bg" id="aboutBg" src="./assets/bg-about.jpg" alt="" aria-hidden="true">
+  <canvas class="hero-bg hero-gl" id="aboutCanvas" aria-hidden="true"></canvas>
+  <div class="about-shade"></div>
+  <canvas class="door-magic" id="doorMagic" aria-hidden="true"></canvas>
+  <div class="about-text">
+    <p class="hello">About Me
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+    </p>
+    <h2>Step into My World</h2>
+    <a class="btn btn-gold btn-lg" href="#projects" id="storyBtn">Discover My Story
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</section>
+</div>
+
+</div>
+</div>
+
+<!-- Tombol pojok bawah: tetap terlihat di semua scene -->
+<button class="pill pill-left" id="soundBtn" type="button" aria-pressed="true">
+  <span id="soundLabel">Sound: On</span>
+  <svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+<button class="pill pill-right" id="interactBtn" type="button" aria-pressed="false">
+  Interactive Mode
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>
+</button>
 
 <!-- ============ SCENE BERIKUTNYA (placeholder) ============
      Ganti/duplikat blok ini untuk scene About, Projects, Contact.
      id harus sama dengan href di navbar. -->
-<section class="scene" id="about"><h2>About Me (scene berikutnya)</h2></section>
+
 <section class="scene" id="projects"><h2>Projects</h2></section>
 <section class="scene" id="contact"><h2>Contact</h2></section>
 
@@ -111,5 +143,7 @@
 </dialog>
 
 <script src="./script.js"></script>
+<!-- Rubah berjalan (scene 2): assets/fox-walk.webp dengan kaki yang melangkah -->
+<script src="./fox-walk.js"></script>
 </body>
 </html>

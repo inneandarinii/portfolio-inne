@@ -135,7 +135,7 @@ void main(){
   p.x=P.x+(p.x-P.x)*(1.-.035*abs(uYaw)*wH);
   // kaki: melangkah bergantian (hanya saat uAmt > 0)
   float wl=smoothstep(.80,.90,aUv.y), side=aUv.x<.5?1.:-1., st=sin(uPh)*side;
-  p.x+=wl*cos(uPh)*side*.015*uAmt; p.y-=wl*max(0.,st)*.018*uAmt;
+  p.x+=wl*cos(uPh)*side*.028*uAmt; p.y-=wl*max(0.,st)*.035*uAmt;
   // badan: tumpuan di kaki
   vec2 F=vec2(.5*AR,.95); p=rot(p,F,uLean+uAmt*sin(uPh)*.04);
   p.x=F.x+(p.x-F.x)*(1.-uSq*.05); p.y=F.y+(p.y-F.y)*(1.+uBreath*.006+uSq*.14);
@@ -238,7 +238,7 @@ window.WIND = 1; // kecepatan angin global (bisa diubah dari scene lain)
 
 const BG_VS = `attribute vec2 aP; varying vec2 vS; void main(){ vS=aP*.5+.5; vS.y=1.-vS.y; gl_Position=vec4(aP,0.,1.); }`;
 const BG_FS = `precision mediump float;
-uniform sampler2D uImg,uMask; uniform vec2 uScale,uOff,uSun; uniform float uT,uWind,uLeaf,uGrass,uSunP,uAR;
+uniform sampler2D uImg,uMask; uniform vec2 uScale,uOff,uSun,uDoor,uLamp1,uLamp2; uniform float uT,uWind,uLeaf,uGrass,uSunP,uDoorP,uAR,uTailA; uniform vec2 uTailB,uTailC;
 varying vec2 vS;
 void main(){
   vec2 uv=vS*uScale+uOff;                       // object-fit: cover
@@ -249,7 +249,12 @@ void main(){
   off.x+=m.r*uLeaf*(sin(t*1.1+uv.y*9.+uv.x*5.)*.0055+sin(t*2.9+uv.x*31.+uv.y*17.)*.0018)*gust;
   off.y+=m.r*uLeaf*(sin(t*1.5+uv.x*11.)*.0028+sin(t*3.3+uv.y*27.)*.0010)*gust;
   off.x+=m.g*uGrass*(sin(t*1.9+uv.x*46.+sin(t*.6+uv.x*5.)*2.)*.0026)*gust;
-  vec3 c=texture2D(uImg,uv+off*uWind).rgb;
+  // ekor bergoyang (khusus close-up): piksel di sekitar ekor diambil dari posisi yang diputar di pangkal ekor
+  vec2 su=uv;
+  if(uTailA!=0.){ float w=smoothstep(.2,.08,length((uv-uTailC)*vec2(uAR,1.)));
+    vec2 d=(uv-uTailB)*vec2(uAR,1.); float a=-uTailA*w, s=sin(a), k=cos(a);
+    su=uTailB+vec2(k*d.x-s*d.y,s*d.x+k*d.y)/vec2(uAR,1.); }
+  vec3 c=texture2D(uImg,su+off*uWind).rgb;
   // sinar matahari: berkas cahaya dari uSun, perlahan menyapu & bernapas
   vec2 d=(uv-uSun)*vec2(uAR,1.); float r=length(d), a=atan(d.x,d.y);
   float beams=0.;
@@ -260,12 +265,22 @@ void main(){
   float fall=smoothstep(1.15,.05,r)*smoothstep(0.,.08,r);
   float breathe=.75+.25*sin(t*.45);
   vec3 light=vec3(1.,.93,.62)*(beams*cone*fall*breathe*uSunP + smoothstep(.55,0.,r)*.08*breathe);
+  // cahaya pintu "memanggil": dua denyut lalu jeda (seperti "kemari… kemari"),
+  // gelombang cahaya yang merambat keluar, dan berkas sinar yang menyapu ke arah kiri (ke luar pintu)
+  if(uDoorP>0.){
+    vec2 dd=(uv-uDoor)*vec2(uAR,1.); float rd=length(dd), ang=atan(dd.x,dd.y);
+    float call=.5+.5*sin(t*1.1);                                  // napas pelan: terang… redup… seperti memanggil
+    float glow=smoothstep(.38,0.,rd)*(.55+.45*call);
+    float spill=smoothstep(.6,.0,length(dd*vec2(.6,1.6)))*smoothstep(.0,-.25,dd.x); // cahaya jatuh lembut ke arah kiri
+    float fl=.92+.08*sin(t*9.)*sin(t*5.3);
+    float lamps=smoothstep(.06,0.,length((uv-uLamp1)*vec2(uAR,1.)))+smoothstep(.06,0.,length((uv-uLamp2)*vec2(uAR,1.)));
+    light+=vec3(1.,.82,.5)*((glow*.32+spill*.10*(.6+.4*call))*uDoorP+lamps*.22*fl);
+  }
   c=1.-(1.-c)*(1.-light);                        // screen blend
   gl_FragColor=vec4(c,1.);
 }`;
 
-function startBG() {
-  const cvs = $("bgCanvas"), src = $("heroBg");
+function startBG(cvs, src, S) {
   const gl = cvs.getContext("webgl", { alpha: false, antialias: false });
   if (!gl) throw new Error("no webgl");
   const sh = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s);
@@ -275,7 +290,7 @@ function startBG() {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pg, "aP"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ["uImg","uMask","uScale","uOff","uSun","uT","uWind","uLeaf","uGrass","uSunP","uAR"].forEach((n) => U[n] = gl.getUniformLocation(pg, n));
+  const U = {}; ["uImg","uMask","uScale","uOff","uSun","uDoor","uLamp1","uLamp2","uT","uWind","uLeaf","uGrass","uSunP","uDoorP","uAR","uTailA","uTailB","uTailC"].forEach((n) => U[n] = gl.getUniformLocation(pg, n));
   const tex = (unit, source) => { const tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([p, v]) => gl.texParameteri(gl.TEXTURE_2D, p, v)); };
@@ -307,10 +322,16 @@ function startBG() {
       const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
       if (cvs.width !== cw || cvs.height !== ch) { cvs.width = cw; cvs.height = ch; gl.viewport(0, 0, cw, ch); }
       const SA = W / H; let sx = 1, sy = 1; if (SA > IA) sy = IA / SA; else sx = SA / IA;
-      gl.uniform2f(U.uScale, sx, sy); gl.uniform2f(U.uOff, (1 - sx) / 2, (1 - sy) / 2);
-      gl.uniform2f(U.uSun, SCENE.sun.x, SCENE.sun.y); gl.uniform1f(U.uSunP, SCENE.sun.power); gl.uniform1f(U.uAR, IA);
+      const fx = S.focus ?? .5;                    // titik fokus saat gambar terpotong (0 = kiri, 1 = kanan)
+      gl.uniform2f(U.uScale, sx, sy); gl.uniform2f(U.uOff, (1 - sx) * fx, (1 - sy) / 2);
+      gl.uniform1f(U.uAR, IA);
+      if (S.sun) { gl.uniform2f(U.uSun, S.sun.x, S.sun.y); gl.uniform1f(U.uSunP, S.sun.power); } else gl.uniform1f(U.uSunP, 0);
+      if (S.door) { gl.uniform2f(U.uDoor, S.door.x, S.door.y); gl.uniform1f(U.uDoorP, S.door.power);
+        gl.uniform2f(U.uLamp1, S.lamps[0][0], S.lamps[0][1]); gl.uniform2f(U.uLamp2, S.lamps[1][0], S.lamps[1][1]); } else gl.uniform1f(U.uDoorP, 0);
       gl.uniform1f(U.uT, ms / 1000 * (reduceMotion ? .4 : 1)); gl.uniform1f(U.uWind, window.WIND * K);
-      gl.uniform1f(U.uLeaf, SCENE.leaves); gl.uniform1f(U.uGrass, SCENE.grass);
+      gl.uniform1f(U.uLeaf, S.leaves); gl.uniform1f(U.uGrass, S.grass);
+      if (S.tail) { gl.uniform2f(U.uTailB, S.tail.base[0], S.tail.base[1]); gl.uniform2f(U.uTailC, S.tail.center[0], S.tail.center[1]);
+        gl.uniform1f(U.uTailA, Math.sin(ms / 1000 * 2.4) * S.tail.swing); } else gl.uniform1f(U.uTailA, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       requestAnimationFrame(frame);
     }
@@ -318,7 +339,17 @@ function startBG() {
   }
   if (src.complete && src.naturalWidth) go(); else src.addEventListener("load", go, { once: true });
 }
-try { startBG(); } catch (err) { console.warn("Latar WebGL gagal, memakai gambar statis:", err); $("bgCanvas").hidden = true; }
+/* Scene 2 (About Me): pintu ajaib. Koordinat 0..1 dari lebar/tinggi assets/bg-about.jpg */
+const SCENE2 = {
+  door: { x: .765, y: .57, power: 1 },       // pusat cahaya pintu & kekuatannya
+  lamps: [[.664, .456], [.863, .456]],        // dua lentera di samping pintu
+  leaves: 1.8, grass: 2.2,                     // goyang daun & rumput (lebih kuat dari hero)
+  focus: .8,                                   // di layar sempit (HP) geser gambar ke kanan supaya pintu terlihat
+};
+const bgSafe = (cvs, img, S) => { try { startBG(cvs, img, S); } catch (err) { console.warn("Latar WebGL gagal, memakai gambar statis:", err); cvs.hidden = true; } };
+bgSafe($("bgCanvas"), $("heroBg"), SCENE);
+bgSafe($("aboutCanvas"), $("aboutBg"), SCENE2);
+
 
 /* ---------- Rumput di depan kaki rubah: menutupi ujung telapak supaya rubah "menapak" ---------- */
 (function grassFront() {
@@ -347,6 +378,122 @@ try { startBG(); } catch (err) { console.warn("Latar WebGL gagal, memakai gambar
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
+})();
+
+/* (logika scroll cerita ada di bagian "CERITA" di bawah) */
+
+/* ---------- Scene 2: percikan cahaya dari pintu yang "melambai" memanggil ----------
+   Butiran cahaya keluar dari pintu, berayun ke kiri lalu kembali masuk — seperti tangan yang memanggil. */
+const coverPt = (u, v, W, H, IA, fx = .5) => {     // koordinat gambar (0..1) → piksel layar (object-fit: cover)
+  const s = Math.max(W / IA, H), iw = IA * s, ih = s;
+  return [(W - iw) * fx + u * iw, (H - ih) / 2 + v * ih];
+};
+(function doorMagic() {
+  // butiran cahaya kecil keluar pelan dari pintu, melayang ke kiri lalu kembali masuk (gerakan "kemari")
+  const c = $("doorMagic"), x = c.getContext("2d"), img = $("aboutBg");
+  const motes = Array.from({ length: 16 }, (_, i) => ({ t: i / 16, sp: rand(.035, .06), out: rand(.12, .3), up: rand(-.08, .06), wob: rand(0, 6) }));
+  function draw(ms) {
+    const t = ms / 1000, W = c.clientWidth, H = c.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    if (!img.naturalWidth) return requestAnimationFrame(draw);
+    const IA = img.naturalWidth / img.naturalHeight, [dx, dy] = coverPt(SCENE2.door.x - .02, SCENE2.door.y + .03, W, H, IA, SCENE2.focus);
+    const span = Math.min(W, H * 1.6);
+    x.globalCompositeOperation = "lighter";
+    motes.forEach((m) => {
+      m.t += m.sp / 60; if (m.t > 1) { m.t = 0; m.out = rand(.12, .3); m.up = rand(-.08, .06); }
+      const px = dx - m.out * span * Math.sin(Math.PI * m.t), py = dy + m.up * span * Math.sin(Math.PI * 2 * m.t) + Math.sin(t * 1.5 + m.wob) * 4;
+      const a = .38 * Math.sin(Math.PI * m.t), rr = 2.5 + 1.5 * Math.sin(t * 2 + m.wob) ** 2;
+      const g = x.createRadialGradient(px, py, 0, px, py, rr * 3);
+      g.addColorStop(0, `rgba(255,240,200,${a})`); g.addColorStop(1, "rgba(255,210,130,0)");
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, rr * 3, 0, 7); x.fill();
+    });
+    x.globalCompositeOperation = "source-over";
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+/* ==========================================================
+   CERITA — SCENE 1 & 2 DALAM SATU LAYAR
+   Scroll menggerakkan rubah di "dunia" selebar 2 layar (scene 1 | scene 2).
+   Kamera mengikuti rubah begitu ia melewati followX, sehingga scene 2 masuk dari kanan
+   dan rubah terus berjalan sampai di depan pintu. Scroll ke atas = semuanya mundur.
+   ========================================================== */
+const STORY = {
+  followX: .45,   // kamera mulai mengikuti saat rubah melewati posisi ini (0..1 lebar layar)
+  walkEnd: .9,    // progres scroll saat rubah sudah masuk seluruhnya ke balik pintu
+  doorEdge: .740,     // tepi daun pintu (batas cahaya kuning & kayu) di gambar latar: rubah hilang di balik garis ini
+  steps: [.64, .71, .78], // anak tangga: mulai naik (x), sudah di atas (x), tinggi ambang pintu (y)
+  insideSize: .72,    // ukuran rubah di ambang pintu
+  textFade: .06,  // teks scene 1 hilang setelah progres ini
+  gap: .56,       // jarak rubah dari pintu (× lebar gambar rubah)
+  ground2: .895,  // garis tanah scene 2 (0..1 tinggi gambar latar)
+  size2: .47,     // tinggi gambar rubah di scene 2 (× tinggi layar)
+  overlap: .2,    // bagian scene 2 yang menumpuk di atas scene 1 (sama dengan 20% di style.css #about)
+};
+(function storyScroll() {
+  const track = $("storyTrack"), story = $("story"), hero = $("home"), about = $("about"), abg = $("aboutBg");
+  const text = hero.querySelector(".hero-text"), grass = $("grassFront");
+  let fx = null, last = 0, ph = 0;
+  const len = () => track.offsetHeight - innerHeight;
+  const progress = () => len() > 0 ? Math.max(0, Math.min(1, (scrollY - track.offsetTop) / len())) : 0;
+  const ease = (k) => k * k * (3 - 2 * k);
+  function tick(ms) {
+    const dt = Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms;
+    const W = story.clientWidth, H = story.clientHeight, p = progress();
+    // titik awal: rubah duduk di scene 1 (koordinat dunia = koordinat scene 1)
+    const hr = hero.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const sitX = sr.left - hr.left + sr.width * .5, sitG = sr.bottom - hr.top - sr.height * .06, h1 = sr.height * .95;
+    // tujuan: di depan pintu scene 2 (scene 2 dimulai di x = W)
+    const IA = (abg.naturalWidth || 16) / (abg.naturalHeight || 9);
+    const h2 = Math.min(H * STORY.size2, W * .62), door = coverPt(SCENE2.door.x, SCENE2.door.y, W, H, IA, SCENE2.focus);
+    const S2X = W * (1 - STORY.overlap);                               // posisi scene 2 di dunia
+    const g2 = coverPt(.5, STORY.ground2, W, H, IA, SCENE2.focus)[1];
+    const px2 = (u) => S2X + coverPt(u, .5, W, H, IA, SCENE2.focus)[0];    // x gambar scene 2 → x dunia
+    const edgeX = px2(STORY.doorEdge), up0 = px2(STORY.steps[0]), up1 = px2(STORY.steps[1]);
+    const stepY = coverPt(.5, STORY.steps[2], W, H, IA, SCENE2.focus)[1];
+    const hIn = h2 * STORY.insideSize, nearX = S2X + door[0] - h2 * STORY.gap;
+    const finX = edgeX + hIn * .62;                 // seluruh badan sudah masuk melewati garis pintu
+    // satu perjalanan tanpa berhenti: dari tempat duduk, menyeberang ke scene 2, naik tangga, masuk pintu
+    const target = sitX + (finX - sitX) * ease(Math.min(1, p / STORY.walkEnd));
+    if (fx === null) fx = target;
+    const prev = fx; fx += (target - fx) * Math.min(1, dt * 3.2);
+    const f0 = Math.max(sitX, STORY.followX * W);                  // kamera mulai bergeser dari sini…
+    const b = Math.max(0, Math.min(1, (fx - f0) / Math.max(1, nearX - f0))), cam = b * S2X; // …dan berhenti saat scene 2 penuh
+    const v = (fx - prev) / dt;
+    hero.style.transform = `translate3d(${(-cam).toFixed(1)}px,0,0)`;
+    about.style.transform = `translate3d(${(S2X - cam).toFixed(1)}px,0,0)`;
+    const moved = fx - sitX;
+    window.WALKSTATE = { x: moved, v, p };
+    // 1) naik anak tangga: badan terangkat & sedikit mengecil
+    const k2 = Math.max(0, Math.min(1, (fx - up0) / Math.max(1, up1 - up0)));
+    let cx = fx, gy = sitG + (g2 - sitG) * b + (stepY - g2) * ease(k2), hh = (h1 + (h2 - h1) * b) * (1 - (1 - STORY.insideSize) * k2);
+    // 2) masuk lewat celah cahaya: bagian rubah yang melewati tepi daun pintu tertutup pintu
+    const d = Math.max(0, Math.min(1, (fx - edgeX) / Math.max(1, finX - edgeX)));
+    window.STORY_FOX = { cx: cx - cam, groundY: gy, h: hh, v, show: moved > 20, clip: b > .5 ? { l: -1e5, r: edgeX - cam, t: -1e5 } : null };
+    SCENE2.door.power = 1 + .5 * d;                                    // celah makin terang saat rubah masuk
+
+    // rubah duduk: diganti rubah berjalan; tanpa WebGL, gambar duduk ikut bergeser sebagai cadangan
+    const speed = Math.min(1, Math.abs(v) / 140);
+    window.FOX.walk = speed > .04 ? Math.max(.6, speed) : 0;
+    if (Math.abs(v) > 8) window.FOX.facing = v > 0 ? 1 : -1;
+    if (window.FOXWALK?.ready) { stage.style.transform = ""; story.classList.toggle("walking", moved > 20); }
+    else { ph += dt * 9 * window.FOX.walk; stage.style.transform = `translate(${moved.toFixed(1)}px,${(-Math.abs(Math.sin(ph)) * 7 * window.FOX.walk).toFixed(1)}px)`; }
+    grass.style.opacity = (1 - Math.min(1, moved / 60)).toFixed(2);
+    const fade = Math.max(0, 1 - p / STORY.textFade);
+    text.style.opacity = fade.toFixed(2); text.style.visibility = fade ? "" : "hidden";
+    // menu aktif selama di dalam cerita
+    if (scrollY < track.offsetTop + len() + innerHeight * .5) {
+      const id = b < .5 ? "#home" : "#about";
+      links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  // tautan ke #home / #about = gulir ke titik cerita yang sesuai
+  const goto = (id) => scrollTo({ top: track.offsetTop + (id === "#about" ? len() * .55 : 0), behavior: "smooth" });
+  document.querySelectorAll('a[href="#home"],a[href="#about"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goto(a.getAttribute("href")); }));
+  $("storyBtn").addEventListener("click", (e) => { e.preventDefault(); goto("#about"); });
 })();
 
 /* ---------- Toggle pojok bawah ---------- */
@@ -385,10 +532,11 @@ $("home").addEventListener("click", (e) => {
 /* ---------- Menu aktif saat scroll ----------
    Otomatis bekerja untuk setiap <section id="..."> yang href-nya ada di navbar.
    Saat menambah scene baru, cukup tambah <li> di navbar + <section id> yang sama. */
-const links = [...document.querySelectorAll(".menu a")];
+var links = [...document.querySelectorAll(".menu a")];
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => {
     if (en.isIntersecting) links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
   });
 }, { threshold: .55 });
-links.forEach((a) => { const s = document.querySelector(a.getAttribute("href")); if (s) io.observe(s); });
+links.forEach((a) => { const h = a.getAttribute("href"); if (h === "#home" || h === "#about") return; // diatur oleh CERITA
+  const s = document.querySelector(h); if (s) io.observe(s); });

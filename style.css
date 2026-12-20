@@ -35,7 +35,12 @@ svg{width:1.15em;height:1.15em;flex:none}
 .btn-ghost:hover{background:rgba(15,48,48,.6)}
 
 /* ===== Hero ===== */
-.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+/* Cerita (scene 1 + 2): tinggi lintasan = seberapa panjang scroll dari rubah duduk sampai tiba di pintu */
+.story-track{position:relative;height:620vh}
+.story{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+.hero{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.world{position:absolute;inset:0;will-change:transform}
+.hero-text,.pill{transition:opacity .2s linear}
 .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,30,0) 35%,rgba(8,30,30,.38) 100%)}
 .sparkles{position:absolute;inset:0;pointer-events:none}
@@ -47,7 +52,7 @@ svg{width:1.15em;height:1.15em;flex:none}
 
 /* Rubah: lebar mengikuti rasio 3:4. Atur left/bottom/height untuk menggeser posisi.
    bottom dipilih agar telapak kaki menapak di rumput (tidak mengambang). */
-.fox-stage{position:absolute;left:21%;bottom:6vh;height:66vh;aspect-ratio:3/4;z-index:5;pointer-events:none}
+.fox-stage{position:absolute;left:21%;bottom:6vh;height:66vh;aspect-ratio:3/4;z-index:5;pointer-events:none;will-change:transform}
 /* Bayangan 2 lapis: lebar & lembut (ekor + badan) + gelap & rapat tepat di bawah telapak kaki */
 .fox-shadow{position:absolute;left:4%;right:14%;bottom:1%;height:9%;border-radius:50%;z-index:0;
   background:radial-gradient(closest-side,rgba(12,30,8,.55),rgba(12,30,8,.25) 60%,transparent);filter:blur(4px)}
@@ -55,6 +60,12 @@ svg{width:1.15em;height:1.15em;flex:none}
   background:radial-gradient(closest-side,rgba(8,18,4,.9),rgba(8,18,4,.5) 60%,transparent);filter:blur(2px)}
 .fox-canvas{position:absolute;left:-10%;top:-10%;width:120%;height:120%;z-index:2}
 .grass-front{position:absolute;left:-10%;bottom:-2%;width:120%;height:16%;z-index:4;pointer-events:none}
+/* Rubah berjalan (scene 2): bertukar dengan rubah duduk begitu mulai scroll */
+.fox-walk{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s;will-change:transform;
+  background:radial-gradient(32% 4.5% at 55% 85%,rgba(8,20,4,.55),rgba(8,20,4,.2) 60%,transparent)} /* bayangan di bawah kaki */
+.fox-walk.on{opacity:1}
+.fox-stage{transition:opacity .3s}
+.walking .fox-stage{opacity:0}
 .hero-gl{opacity:0;transition:opacity .8s}
 .hero-gl.ready{opacity:1}
 .fox-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -71,14 +82,29 @@ svg{width:1.15em;height:1.15em;flex:none}
 .hello svg{fill:var(--gold);width:.9em;height:.9em}
 .hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,3.75vw,4.8rem);line-height:1.12;margin:.3em 0 .45em;color:var(--cream);text-shadow:0 3px 18px rgba(0,0,0,.45)}
 .role{font-size:clamp(.95rem,1.3vw,1.6rem);line-height:1.55;font-weight:400;max-width:34em;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.role span{white-space:nowrap}
+@media (max-width:600px){.role span{white-space:normal}}
 .actions{display:flex;flex-wrap:wrap;gap:clamp(12px,1.2vw,22px);align-items:center;margin-top:clamp(1.2rem,3.2vh,2.6rem)}
 
 /* Pill pojok bawah */
-.pill{position:absolute;bottom:clamp(14px,3vh,34px);z-index:7;display:inline-flex;align-items:center;gap:.6em;padding:.65em 1.3em;border-radius:999px;
+.pill{position:fixed;bottom:clamp(14px,3vh,34px);z-index:7;display:inline-flex;align-items:center;gap:.6em;padding:.65em 1.3em;border-radius:999px;
   font-size:clamp(.85rem,.95vw,1.1rem);background:rgba(15,48,48,.6);border:1px solid rgba(243,236,216,.25);backdrop-filter:blur(8px);transition:.25s}
 .pill:hover{background:rgba(15,48,48,.85)}
 .pill[aria-pressed="true"]{border-color:var(--gold)}
 .pill-left{left:clamp(16px,2.2vw,56px)} .pill-right{right:clamp(16px,2.2vw,56px)}
+
+/* ===== Scene 2: About Me ===== */
+.about-bg{object-position:80% center}
+/* Ujung kiri scene 2 menumpuk 20% di atas ujung kanan scene 1 dan memudar,
+   sehingga pohon di kedua gambar menyatu jadi satu pohon (angka 20% harus sama dengan STORY.overlap) */
+#about>.hero-bg,#about>.about-shade,#about>.door-magic{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20%);mask-image:linear-gradient(90deg,transparent 0,#000 20%)}
+.about-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,26,26,.55) 0%,rgba(6,26,26,.15) 38%,rgba(6,26,26,0) 60%)}
+.door-magic{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.about-text{position:absolute;z-index:6;left:50%;top:calc(var(--nav-h) + 9vh);transform:translateX(-50%);width:min(90vw,820px);
+  display:flex;flex-direction:column;align-items:center;text-align:center}
+.about-text .hello{justify-content:center}
+.about-text h2{font-family:var(--serif);font-weight:700;font-size:clamp(2.2rem,3.6vw,4.4rem);line-height:1.12;margin:.3em 0 .6em;
+  color:var(--cream);text-shadow:0 3px 18px rgba(0,0,0,.45)}
 
 /* ===== Pop-up CV ===== */
 .btn-sm{justify-self:auto;padding:.55em 1.2em;font-size:.95rem}
@@ -112,10 +138,11 @@ svg{width:1.15em;height:1.15em;flex:none}
 @media (max-width:820px){
   .nav{grid-template-columns:1fr auto}
   .menu{display:none}
-  .hero{min-height:760px}
+  .story{min-height:760px}
   .fox-stage{left:50%;translate:-50% 0;height:40vh;bottom:6%}
   .hero-text{left:6%;width:88%;top:calc(var(--nav-h) + 4vh);transform:none}
   .hero h1{font-size:2.4rem}
+  .about-text h2{font-size:clamp(1.7rem,8vw,2.2rem)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
