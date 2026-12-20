@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inne Andarini Herdianti | Portfolio</title>
+  <meta name="description" content="Portfolio Inne Andarini Herdianti: Management System Information & Application Analyst, Data Analyst, Associate Data Scientist.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<header class="nav">
+  <a class="brand" href="#home">Inne Andarini Herdianti
+    <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+  </a>
+  <!-- Saat menambah scene baru: tambah <li> di sini + <section id="..."> di bawah -->
+  <nav aria-label="Navigasi utama">
+    <ul class="menu">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#about">About Me</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <button class="btn btn-gold" id="cvBtn" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Download CV
+  </button>
+</header>
+
+<!-- ============ SCENE 1: HERO ============ -->
+<section class="hero" id="home">
+  <img class="hero-bg" id="heroBg" src="./assets/bg-hero.jpg" alt="" aria-hidden="true">
+  <!-- Latar hidup: sinar matahari + daun & rumput tertiup angin (WebGL, digambar oleh script.js).
+       Jika WebGL tidak tersedia, gambar statis di atas tetap tampil. -->
+  <canvas class="hero-bg hero-gl" id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="hero-shade"></div>
+
+  <!-- Partikel bintang & kunang-kunang (diisi oleh script.js) -->
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+  <!-- Rubah + bintang yang mengorbit -->
+  <div class="fox-stage" id="foxStage">
+    <!-- Bayangan kontak: membuat rubah terlihat duduk di tanah, bukan melayang -->
+    <div class="fox-shadow"></div>
+    <div class="fox-contact"></div>
+    <!-- 2 lapisan: badan (diam di tanah, bernapas) + kepala (menoleh kanan-kiri). Dibuat dari fox-sit.png -->
+    <!-- Satu gambar utuh yang dilengkungkan lewat WebGL (tanpa potongan = tidak ada sobekan).
+         Jika WebGL tidak tersedia, gambar statis di bawah otomatis ditampilkan. -->
+    <canvas class="fox-canvas" id="foxCanvas" role="img" aria-label="Rubah kecil lucu sedang duduk"></canvas>
+    <img class="fox-fallback" id="foxFallback" src="./assets/fox.webp" alt="" hidden>
+    <div class="orbiters" id="orbiters" aria-hidden="true"></div>
+    <!-- Rumput di depan kaki rubah (ikut bergoyang tertiup angin) -->
+    <canvas class="grass-front" id="grassFront" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="hero-text">
+    <p class="hello">Hello, I'm Inne
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+    </p>
+    <h1>Welcome to My Portfolio</h1>
+    <p class="role">Management System Information &amp; Application Analyst | Data Analyst | Associate Data Scientist</p>
+    <div class="actions">
+      <a class="btn btn-gold btn-lg" href="#about">Explore My Work
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#about">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Scroll to explore
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <button class="pill pill-left" id="soundBtn" type="button" aria-pressed="true">
+    <span id="soundLabel">Sound: On</span>
+    <svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <button class="pill pill-right" id="interactBtn" type="button" aria-pressed="false">
+    Interactive Mode
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>
+  </button>
+</section>
+
+<!-- ============ SCENE BERIKUTNYA (placeholder) ============
+     Ganti/duplikat blok ini untuk scene About, Projects, Contact.
+     id harus sama dengan href di navbar. -->
+<section class="scene" id="about"><h2>About Me (scene berikutnya)</h2></section>
+<section class="scene" id="projects"><h2>Projects</h2></section>
+<section class="scene" id="contact"><h2>Contact</h2></section>
+
+<!-- ============ POP-UP CV ============ -->
+<dialog class="cv-modal" id="cvModal" aria-labelledby="cvTitle">
+  <div class="cv-head">
+    <h2 id="cvTitle">Curriculum Vitae</h2>
+    <div class="cv-tools">
+      <a class="btn btn-gold btn-sm" id="cvDownload" href="./assets/CV_Inne_Andarini.pdf" download="CV_Inne_Andarini.pdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download
+      </a>
+      <button class="cv-close" id="cvClose" type="button" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="cv-body" id="cvBody"><p class="cv-status" id="cvStatus">Memuat CV…</p></div>
+</dialog>
+
+<script src="./script.js"></script>
+</body>
+</html>
