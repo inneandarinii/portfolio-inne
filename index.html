@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inne Andarini Herdianti | Portfolio</title>
+  <meta name="description" content="Portfolio Inne Andarini Herdianti: Management System Information & Application Analyst, Data Analyst, Associate Data Scientist.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<header class="nav">
+  <a class="brand" href="#home">Inne Andarini Herdianti
+    <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+  </a>
+  <!-- Saat menambah scene baru: tambah <li> di sini + <section id="..."> di bawah -->
+  <nav aria-label="Navigasi utama">
+    <ul class="menu">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#about">About Me</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <button class="btn btn-gold" id="cvBtn" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Download CV
+  </button>
+</header>
+
+<!-- ============ CERITA: SCENE 1 + SCENE 2 DALAM SATU LAYAR ============
+     Layar #story menempel selama #storyTrack di-scroll. Kedua scene berdampingan seperti satu dunia:
+     rubah berjalan ke kanan, kamera ikut bergeser, scene 2 (pintu ajaib) masuk dari kanan.
+     Panjang scroll diatur di style.css (.story-track). Scene baru: tambah <section> di dalam #story. -->
+<div class="story-track" id="storyTrack">
+<div class="story" id="story">
+<div class="world" id="world"><!-- scene 1 + 2 (ikut di-zoom saat rubah tiba di pintu) -->
+
+<!-- ============ SCENE 1: HERO ============ -->
+<section class="hero" id="home">
+  <img class="hero-bg" id="heroBg" src="./assets/bg-hero.jpg" alt="" aria-hidden="true">
+  <!-- Latar hidup: sinar matahari + daun & rumput tertiup angin (WebGL, digambar oleh script.js).
+       Jika WebGL tidak tersedia, gambar statis di atas tetap tampil. -->
+  <canvas class="hero-bg hero-gl" id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="hero-shade"></div>
+
+  <!-- Partikel bintang & kunang-kunang (diisi oleh script.js) -->
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+  <!-- Rubah + bintang yang mengorbit -->
+  <div class="fox-stage" id="foxStage">
+    <!-- Bayangan kontak: membuat rubah terlihat duduk di tanah, bukan melayang -->
+    <div class="fox-shadow"></div>
+    <div class="fox-contact"></div>
+    <!-- 2 lapisan: badan (diam di tanah, bernapas) + kepala (menoleh kanan-kiri). Dibuat dari fox-sit.png -->
+    <!-- Satu gambar utuh yang dilengkungkan lewat WebGL (tanpa potongan = tidak ada sobekan).
+         Jika WebGL tidak tersedia, gambar statis di bawah otomatis ditampilkan. -->
+    <canvas class="fox-canvas" id="foxCanvas" role="img" aria-label="Rubah kecil lucu sedang duduk"></canvas>
+    <img class="fox-fallback" id="foxFallback" src="./assets/fox.webp" alt="" hidden>
+    <div class="orbiters" id="orbiters" aria-hidden="true"></div>
+    <!-- Rumput di depan kaki rubah (ikut bergoyang tertiup angin) -->
+    <canvas class="grass-front" id="grassFront" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="hero-text">
+    <p class="hello">Hello, I'm Inne
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+    </p>
+    <h1>Welcome to My Portfolio</h1>
+    <!-- tiap peran dibungkus <span> agar tidak terpotong di tengah; <br> memaksa baris kedua -->
+    <p class="role"><span>Management System Information &amp; Application Analyst</span> |<br><span>Data Analyst</span> | <span>Associate Data Scientist</span></p>
+    <div class="actions">
+      <a class="btn btn-gold btn-lg" href="#about">Explore My Work
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#about" id="scrollHint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Scroll to explore
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ SCENE 2: ABOUT ME (pintu ajaib) ============ -->
+<section class="hero about" id="about">
+  <img class="hero-bg about-bg" id="aboutBg" src="./assets/bg-about.jpg" alt="" aria-hidden="true">
+  <canvas class="hero-bg hero-gl" id="aboutCanvas" aria-hidden="true"></canvas>
+  <div class="about-shade"></div>
+  <canvas class="door-magic" id="doorMagic" aria-hidden="true"></canvas>
+  <!-- Daun pintu yang bisa terbuka (potongan dari bg-about.jpg, posisinya diatur script.js) -->
+  <div class="door-open" id="doorOpen" aria-hidden="true">
+    <div class="door-hole"></div>
+    <img class="door-leaf" src="./assets/door-leaf.png" alt="">
+  </div>
+  <div class="about-text">
+    <p class="hello">About Me
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+    </p>
+    <h2>Step into My World</h2>
+    <a class="btn btn-gold btn-lg" href="#projects" id="storyBtn">Discover My Story
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</section>
+</div>
+
+<!-- Cahaya emas yang memenuhi layar saat kamera masuk ke pintu -->
+<div class="door-flash" id="doorFlash" aria-hidden="true"></div>
+
+<!-- ============ SCENE 3: DI BALIK PINTU (About Me) ============
+     Muncul setelah rubah masuk pintu: pintu terbuka, kamera masuk, scene ini membesar dari celah pintu. -->
+<section class="inside" id="inside" aria-label="About Me">
+  <img class="hero-bg" id="insideBg" src="./assets/bg-inside.jpg" alt="" aria-hidden="true">
+  <!-- daun merambat bergoyang pelan (WebGL, script.js SCENE3) -->
+  <canvas class="hero-bg hero-gl" id="insideCanvas" aria-hidden="true"></canvas>
+  <div class="inside-rays" aria-hidden="true"></div>
+  <div class="inside-lamp" id="lampL" aria-hidden="true"></div>
+  <div class="inside-lamp" id="lampR" aria-hidden="true"></div>
+  <div class="sparkles" id="insideSparkles" aria-hidden="true"></div>
+
+  <!-- ID card yang tergantung dan bergoyang pelan -->
+  <div class="id-hang" id="idHang">
+    <div class="id-swing">
+      <div class="id-strap"></div>
+      <div class="id-clip"></div>
+      <div class="id-card">
+        <span class="id-hole"></span><span class="id-hole r"></span>
+        <div class="id-inner">
+          <img class="id-photo" src="./assets/inne.jpg" alt="Foto Inne Andarini Herdianti">
+          <p class="id-name">Inne Andarini<br>Herdianti</p>
+          <p class="id-role">Analyst</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-card" id="aboutCard">
+    <p class="ac-title">About Me
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+    </p>
+    <p class="ac-label">Introduction</p>
+    <h2>Hello, I'm a Data Analyst.</h2>
+    <p>Turning data into clarity, insights, and better decisions.</p>
+    <p class="ac-label">My Background</p>
+    <p class="ac-strong">Nearly 3 Years of Experience</p>
+    <p>Data Analyst • Management Information System &amp; Application Analyst • Associate Data Scientist</p>
+    <p class="ac-label">What I Do</p>
+    <ul>
+      <li>Data Flow &amp; Quality Management</li>
+      <li>Data Logic &amp; Validation</li>
+      <li>Reporting &amp; Dashboard Development</li>
+      <li>Business Process &amp; System Integration</li>
+    </ul>
+  </div>
+
+  <!-- Rubah sudah sampai dan duduk di batu -->
+  <div class="inside-fox" id="insideFox">
+    <div class="fox-shadow"></div>
+    <!-- rubah hidup: ekor bergoyang, telinga berkedut, berkedip, menoleh, menjilat kaki (script.js) -->
+    <canvas class="fox-canvas" id="insideFoxCanvas" role="img" aria-label="Rubah kecil duduk"></canvas>
+    <img id="insideFoxImg" src="./assets/fox.webp" alt="" hidden>
+  </div>
+</section>
+
+<!-- layar meredup saat pindah dari scene 3 ke langit -->
+<div class="sky-seam" id="skySeam" aria-hidden="true"></div>
+
+<!-- ============ SCENE 4: EDUCATION & CERTIFICATION (langit) ============
+     Muncul dari atas setelah scene 3 (kamera "melihat ke langit"). Posisi panel, aset & kilauan
+     mengikuti gambar latar assets/bg-edu.jpg (diatur script.js, EDU). -->
+<section class="edu" id="education" aria-label="Education &amp; Certification">
+  <img class="hero-bg" src="./assets/bg-edu.jpg" alt="" aria-hidden="true">
+  <div class="sparkles" id="eduSparkles" aria-hidden="true"></div>
+  <!-- rubah cahaya di bawah panel Course: melayang, cahayanya redup… terang… -->
+  <div class="edu-burst" id="eduBurst" aria-hidden="true"><i class="b-core"></i><img class="edu-fox" src="./assets/edu/fox-spirit.webp" alt=""></div>
+  <!-- aset yang bergerak (potongan dari desain) -->
+  <img class="edu-sprite s-cap" data-k="cap" src="./assets/edu/cap.png" alt="" aria-hidden="true">
+  <img class="edu-sprite s-plane" data-k="plane" src="./assets/edu/plane.png" alt="" aria-hidden="true">
+  <img class="edu-sprite s-star" data-k="star1" src="./assets/edu/star1.png" alt="" aria-hidden="true">
+  <img class="edu-sprite s-star d2" data-k="star2" src="./assets/edu/star2.png" alt="" aria-hidden="true">
+  <img class="edu-sprite s-star d3" data-k="star3" src="./assets/edu/star3.png" alt="" aria-hidden="true">
+  <img class="edu-sprite s-star d4" data-k="star4" src="./assets/edu/star4.png" alt="" aria-hidden="true">
+  <img class="edu-sprite s-book" data-k="book" src="./assets/edu/book.png" alt="" aria-hidden="true">
+
+  <div class="edu-scroll">
+    <div class="edu-panel" id="eduPanelL">
+      <p class="edu-kicker">About Me • Education
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></p>
+      <h2>Where I Studied</h2>
+      <article class="edu-card">
+        <img class="edu-logo" src="./assets/logo-itb.png" alt="Logo ITB">
+        <div class="edu-body">
+          <div class="edu-top"><h3>Institut Teknologi Bandung (ITB)</h3><span class="edu-tag">Bandung, Indonesia 🎓</span></div>
+          <p class="edu-sub">Bachelor of Science (S.Si.)</p>
+          <p class="edu-date">2019 – 2023</p>
+          <p>Graduated in Physics, studying scientific processes, laboratory research, data collection, and analysis.</p>
+          <button class="edu-more" type="button" data-d="itb">View Details <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+      <article class="edu-card">
+        <img class="edu-logo" src="./assets/logo-uec.png" alt="Logo UEC">
+        <div class="edu-body">
+          <div class="edu-top"><h3>The University of Electro-Communications</h3><span class="edu-tag">Tokyo, Japan 🌸</span></div>
+          <p class="edu-sub">Participants of the Sakura Science Exchange Program</p>
+          <p class="edu-date">Oct 2023</p>
+          <p>Invited to participate in the Sakura Science Program, exploring radiation and nuclear technology for medical and industrial applications.</p>
+          <button class="edu-more" type="button" data-d="uec">View Details <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+    </div>
+    <div class="edu-panel" id="eduPanelR">
+      <p class="edu-kicker">Course
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></p>
+      <h2>Professional Certification</h2>
+      <article class="edu-card">
+        <img class="edu-logo" src="./assets/logo-dskola.png" alt="Logo Digital Skola">
+        <div class="edu-body">
+          <div class="edu-top"><h3>Digital Skola</h3><span class="edu-tag">Sep 2023 – Nov 2023</span></div>
+          <p class="edu-sub">Data Science</p>
+          <p class="edu-date">Sep 2023 – Nov 2023</p>
+          <p>Intensive training in machine learning, Python, and data analytics workflows.</p>
+          <button class="edu-more" type="button" data-d="dskola">View Details <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+    </div>
+  </div>
+  <img class="edu-sprite s-note" data-k="notebook" src="./assets/edu/notebook.png" alt="" aria-hidden="true">
+</section>
+
+<!-- ============ SCENE 5: EXPERIENCE ============
+     Latar langit yang sama (dibalik & lebih hangat). Kartu dibuat otomatis dari EXPERIENCE di script.js. -->
+<section class="exp" id="experience" aria-label="Work Experience">
+  <img class="hero-bg exp-bg" src="./assets/bg-edu.jpg" alt="" aria-hidden="true">
+  <div class="exp-glow" aria-hidden="true"></div>
+  <div class="sparkles" id="expSparkles" aria-hidden="true"></div>
+  <div class="exp-wrap">
+    <p class="edu-kicker">About Me • Experience
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></p>
+    <h2>Where I've Worked</h2>
+    <div class="exp-grid" id="expGrid"></div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<!-- Tombol pojok bawah: tetap terlihat di semua scene -->
+<button class="pill pill-left" id="soundBtn" type="button" aria-pressed="true">
+  <span id="soundLabel">Sound: On</span>
+  <svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+<button class="pill pill-right" id="interactBtn" type="button" aria-pressed="false">
+  Interactive Mode
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>
+</button>
+
+<!-- ============ SCENE BERIKUTNYA (placeholder) ============
+     Ganti/duplikat blok ini untuk scene About, Projects, Contact.
+     id harus sama dengan href di navbar. -->
+
+<section class="scene" id="projects"><h2>Projects</h2></section>
+<section class="scene" id="contact"><h2>Contact</h2></section>
+
+<!-- ============ POP-UP DETAIL PENDIDIKAN (isi dari EDU_DETAILS di script.js) ============ -->
+<dialog class="edu-modal" id="eduModal" aria-labelledby="eduMTitle">
+  <button class="cv-close edu-x" id="eduClose" type="button" aria-label="Tutup">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <!-- kiri: slide foto (hanya jika entri punya foto) -->
+  <div class="edu-m-media" id="eduMMedia">
+    <div class="edu-m-frame" id="eduMFrame">
+      <span class="edu-m-count" id="eduMCount">1 / 1</span>
+      <button type="button" class="edu-m-arrow l" id="eduPrev" aria-label="Foto sebelumnya">‹</button>
+      <button type="button" class="edu-m-arrow r" id="eduNext" aria-label="Foto berikutnya">›</button>
+      <p class="edu-m-cap" id="eduMCap"></p>
+    </div>
+    <div class="edu-m-dots" id="eduMDots"></div>
+  </div>
+  <!-- kanan: keterangan -->
+  <div class="edu-m-info">
+    <div class="edu-m-head">
+      <img class="edu-logo" id="eduMLogo" src="" alt="">
+      <div><p class="edu-kicker" id="eduMKicker"></p><h2 id="eduMTitle"></h2><p class="edu-sub" id="eduMSub"></p></div>
+    </div>
+    <div class="edu-m-meta" id="eduMMeta"></div>
+    <div id="eduMBody"></div>
+  </div>
+</dialog>
+
+<!-- ============ POP-UP CV ============ -->
+<dialog class="cv-modal" id="cvModal" aria-labelledby="cvTitle">
+  <div class="cv-head">
+    <h2 id="cvTitle">Curriculum Vitae</h2>
+    <div class="cv-tools">
+      <a class="btn btn-gold btn-sm" id="cvDownload" href="./assets/CV_Inne_Andarini.pdf" download="CV_Inne_Andarini.pdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download
+      </a>
+      <button class="cv-close" id="cvClose" type="button" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="cv-body" id="cvBody"><p class="cv-status" id="cvStatus">Memuat CV…</p></div>
+</dialog>
+
+<script src="./script.js"></script>
+<!-- Rubah berjalan (scene 2): assets/fox-walk.webp dengan kaki yang melangkah -->
+<script src="./fox-walk.js"></script>
+<script src="./fox-spirit.js"></script>
+</body>
+</html>
