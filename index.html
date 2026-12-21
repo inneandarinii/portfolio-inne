@@ -7,7 +7,7 @@
   <meta name="description" content="Portfolio Inne Andarini Herdianti: Management System Information & Application Analyst, Data Analyst, Associate Data Scientist.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -236,9 +236,11 @@
 <!-- ============ SCENE 5: EXPERIENCE ============
      Latar langit yang sama (dibalik & lebih hangat). Kartu dibuat otomatis dari EXPERIENCE di script.js. -->
 <section class="exp" id="experience" aria-label="Work Experience">
-  <img class="hero-bg exp-bg" src="./assets/bg-edu.jpg" alt="" aria-hidden="true">
+  <img class="hero-bg exp-bg" src="./assets/bg-certs.jpg" alt="" aria-hidden="true">
   <div class="exp-glow" aria-hidden="true"></div>
   <div class="sparkles" id="expSparkles" aria-hidden="true"></div>
+  <!-- rubah menggelinding di belakang kartu (otomatis 2x saat scene muncul, fox-roll di script.js) -->
+  <img class="exp-roll" id="expRoll" src="./assets/fox-roll.webp" alt="" aria-hidden="true">
   <div class="exp-wrap">
     <p class="edu-kicker">About Me • Experience
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></p>
@@ -246,6 +248,74 @@
     <div class="exp-grid" id="expGrid"></div>
   </div>
 </section>
+
+<!-- ============ SCENE 6: LICENSES & CERTIFICATIONS ============
+     Latar langit yang sama. Kartu dibuat otomatis dari CERTS di script.js (filter kategori + cari),
+     klik kartu = pop-up berisi gambar sertifikat, ID, skills, tautan verifikasi & dokumen PDF. -->
+<section class="cert" id="certs" aria-label="Licenses and Certifications">
+  <img class="hero-bg exp-bg" src="./assets/bg-certs.jpg" alt="" aria-hidden="true">
+  <div class="exp-glow" aria-hidden="true"></div>
+  <div class="sparkles" id="certSparkles" aria-hidden="true"></div>
+  <canvas class="night-orbs cert-orb" id="certOrb" aria-hidden="true"></canvas>
+  <div class="cert-wrap">
+    <div class="cert-head">
+      <div>
+        <p class="edu-kicker">About Me • Credentials &amp; Achievements
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></p>
+        <h2>Licenses &amp; Certifications <span class="cert-total" id="certTotal"></span></h2>
+      </div>
+      <label class="cert-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="certSearch" type="search" placeholder="Search certificate, skill, issuer…" aria-label="Search certificates"></label>
+    </div>
+    <div class="cert-tabs" id="certTabs" role="tablist"></div>
+    <div class="cert-rail">
+      <button class="cert-arrow prev" id="certPrev" type="button" aria-label="Previous">‹</button>
+      <div class="cert-track" id="certTrack"></div>
+      <button class="cert-arrow next" id="certNext" type="button" aria-label="Next">›</button>
+    </div>
+    <p class="cert-empty" id="certEmpty" hidden>No certificates match your search.</p>
+  </div>
+</section>
+
+<!-- ============ SCENE 7: MALAM (latar polos) ============
+     Masuk dengan putaran roda siang → malam (diatur script.js, STORY.night). -->
+<section class="night" id="night" aria-label="Night">
+  <div class="night-sky">
+    <img class="hero-bg" src="./assets/bg-night.jpg" alt="" aria-hidden="true">
+    <div class="sparkles" id="nightSparkles" aria-hidden="true"></div>
+    <!-- bola cahaya jatuh mengikuti busur lalu memancarkan kubah cahaya di tanah (script.js, NIGHT_ORBS) -->
+    <canvas class="night-orbs" id="nightOrbs" aria-hidden="true"></canvas>
+    <h2 class="night-title" id="nightTitle"><span class="nt-spark nt-s1">✦</span><span class="nt-line">Welcome to</span><span class="nt-line">My Projects</span><span class="nt-spark nt-s2">✦</span></h2>
+  </div>
+</section>
+
+<!-- ============ SCENE 8: PROJECTS ============
+     Muncul dari cahaya terowongan setelah rubah ekor sembilan masuk (script.js, STORY.proj).
+     Isi kartu & pop-up dari PROJECTS di script.js. -->
+<section class="cert proj" id="projects" aria-label="Projects">
+  <img class="hero-bg" src="./assets/bg-night.jpg" alt="" aria-hidden="true">
+  <div class="proj-veil" aria-hidden="true"></div>
+  <div class="sparkles" id="projSparkles" aria-hidden="true"></div>
+  <div class="cert-wrap">
+    <div class="cert-head">
+      <div>
+        <p class="edu-kicker">Projects • What I've Built
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></p>
+        <h2>Featured Projects <span class="cert-total" id="projTotal"></span></h2>
+      </div>
+      <label class="cert-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="projSearch" type="search" placeholder="Search project, tool, category…" aria-label="Search projects"></label>
+    </div>
+    <div class="cert-tabs" id="projTabs" role="tablist"></div>
+    <div class="cert-rail">
+      <button class="cert-arrow prev" id="projPrev" type="button" aria-label="Previous">‹</button>
+      <div class="cert-track" id="projTrack"></div>
+      <button class="cert-arrow next" id="projNext" type="button" aria-label="Next">›</button>
+    </div>
+    <p class="cert-empty" id="projEmpty" hidden>No projects match your search.</p>
+  </div>
+</section>
+<div class="proj-flash" id="projFlash" aria-hidden="true"></div>
 
 </div>
 </div>
@@ -264,10 +334,15 @@
      Ganti/duplikat blok ini untuk scene About, Projects, Contact.
      id harus sama dengan href di navbar. -->
 
-<section class="scene" id="projects"><h2>Projects</h2></section>
 <section class="scene" id="contact"><h2>Contact</h2></section>
 
 <!-- ============ POP-UP DETAIL PENDIDIKAN (isi dari EDU_DETAILS di script.js) ============ -->
+<!-- ============ POP-UP DETAIL PROJECT (isi dari PROJECTS di script.js, tata letak seperti slide portofolio) ============ -->
+<dialog class="proj-modal" id="projModal" aria-labelledby="pmTitle">
+  <button class="pm-x" id="pmClose" type="button" aria-label="Close">✕</button>
+  <div id="pmBody"></div>
+</dialog>
+
 <dialog class="edu-modal" id="eduModal" aria-labelledby="eduMTitle">
   <button class="cv-close edu-x" id="eduClose" type="button" aria-label="Tutup">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -314,5 +389,7 @@
 <!-- Rubah berjalan (scene 2): assets/fox-walk.webp dengan kaki yang melangkah -->
 <script src="./fox-walk.js"></script>
 <script src="./fox-spirit.js"></script>
+<script src="./fox-nine.js"></script>
+<script src="./fox-nine-walk.js"></script>
 </body>
 </html>

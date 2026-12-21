@@ -532,11 +532,18 @@ const coverPt = (u, v, W, H, IA, fx = .5) => {     // koordinat gambar (0..1) �
    ========================================================== */
 const STORY = {
   followX: .45,   // kamera mulai mengikuti saat rubah melewati posisi ini (0..1 lebar layar)
-  walkEnd: .567,  // progres scroll saat rubah sudah masuk seluruhnya ke balik pintu → animasi masuk pintu diputar otomatis
-  sky: .783,      // progres scroll saat pindah ke scene 4 (Education): layar meredup lalu langit muncul
+  walkEnd: 0.355,  // progres scroll saat rubah sudah masuk seluruhnya ke balik pintu → animasi masuk pintu diputar otomatis
+  sky: 0.4899,      // progres scroll saat pindah ke scene 4 (Education): layar meredup lalu langit muncul
   skyTime: 1.3,   // lama animasi pindah ke scene 4 (detik): redup dulu, lalu langit muncul
   skyWait: 1.5,
-  exp: .9,        // progres scroll saat pindah ke scene 5 (Experience): latar langit sama, isi berganti
+  exp: 0.5628,      // progres scroll saat pindah ke scene 5 (Experience): latar langit sama, isi berganti
+  cert: 0.657,     // progres scroll saat pindah ke scene 6 (Licenses & Certifications)
+  night: 0.713,     // progres scroll saat pindah ke scene 7 (malam): siang berputar turun, malam berputar naik
+  nineWalk: [.774, .887], // progres scroll saat rubah ekor sembilan berjalan ke terowongan (mulai, sampai)
+  proj: .93,      // progres scroll saat scene 8 (Projects) muncul dari cahaya terowongan (setelah rubah masuk)
+  projTime: 1.5,  // lama animasi munculnya Projects (detik) // progres scroll saat rubah ekor sembilan berjalan ke terowongan (mulai, sampai)
+  nightTime: 1.8, // lama animasi putar siang → malam (detik)
+  certTime: 1.1,  // lama animasi pindah ke scene 6 (detik)
   expTime: 1.1,   // lama animasi pindah ke scene 5 (detik)   // scene About Me (ID card) tampil penuh minimal sekian detik sebelum boleh pindah
   enterTime: 1.3, // lama animasi masuk pintu (detik); mundur lebih cepat
   // bagian animasi masuk pintu (0..1 dari enterTime)
@@ -547,7 +554,7 @@ const STORY = {
   doorEdge: .740,     // tepi daun pintu (batas cahaya kuning & kayu) di gambar latar: rubah hilang di balik garis ini
   steps: [.64, .71, .78], // anak tangga: mulai naik (x), sudah di atas (x), tinggi ambang pintu (y)
   insideSize: .72,    // ukuran rubah di ambang pintu
-  textFade: .031,  // teks scene 1 hilang setelah progres ini
+  textFade: 0.0194,  // teks scene 1 hilang setelah progres ini
   gap: .56,       // jarak rubah dari pintu (× lebar gambar rubah)
   ground2: .895,  // garis tanah scene 2 (0..1 tinggi gambar latar)
   size2: .47,     // tinggi gambar rubah di scene 2 (× tinggi layar)
@@ -560,8 +567,8 @@ const STORY = {
   const flash = $("doorFlash"), inside = $("inside"), aboutText = about.querySelector(".about-text");
   const IA3 = 1344 / 680, lamps = [[$("lampL"), .19, .30], [$("lampR"), .763, .225]];
   const rng = (r, p) => Math.max(0, Math.min(1, (p - r[0]) / (r[1] - r[0])));
-  let fx = null, last = 0, ph = 0, T = 0, T4 = 0, shown = 0, T5 = 0, shown4 = 0;   // T4 = jalannya animasi ke scene 4, shown = lama scene 3 tampil penuh
-  const edu = $("education"), seam = $("skySeam"), exp = $("experience"), eduFx = edu.querySelectorAll(".edu-scroll,.edu-sprite,.edu-burst");   // T = jalannya animasi masuk pintu (0..1, berbasis waktu)
+  let fx = null, last = 0, ph = 0, T = 0, T4 = 0, shown = 0, T5 = 0, shown4 = 0, T6 = 0, shown5 = 0, T7 = 0, shown6 = 0, T8 = 0;   // T4 = jalannya animasi ke scene 4, shown = lama scene 3 tampil penuh
+  const edu = $("education"), seam = $("skySeam"), exp = $("experience"), cert = $("certs"), certWrap = $("certs").querySelector(".cert-wrap"), night = $("night"), nightTitle = $("nightTitle"), proj = $("projects"), projFlash = $("projFlash"), expWrap = exp.querySelector(".exp-wrap"), eduFx = edu.querySelectorAll(".edu-scroll,.edu-sprite,.edu-burst");   // T = jalannya animasi masuk pintu (0..1, berbasis waktu)
   const len = () => track.offsetHeight - innerHeight;
   const progress = () => len() > 0 ? Math.max(0, Math.min(1, (scrollY - track.offsetTop) / len())) : 0;
   const ease = (k) => k * k * (3 - 2 * k);
@@ -648,6 +655,35 @@ const STORY = {
     exp.style.visibility = T5 > 0 ? "visible" : "hidden"; exp.style.opacity = e5.toFixed(3);
     exp.style.setProperty("--rise", ((1 - e5) * 60).toFixed(1) + "px");
     if (T5 >= 1) edu.style.visibility = "hidden";
+    // 6) Licenses & Certifications: langit tetap, kartu pengalaman naik & memudar, kartu sertifikat masuk
+    shown5 = T5 >= 1 ? shown5 + dt : 0;
+    T6 = p >= STORY.cert && shown5 >= .4 ? Math.min(1, T6 + dt / STORY.certTime) : (p < STORY.cert ? Math.max(0, T6 - dt / (STORY.certTime * .6)) : T6);
+    const e6 = T6 * T6 * (3 - 2 * T6);
+    expWrap.style.opacity = T6 > 0 ? Math.max(0, 1 - e6 * 1.6).toFixed(3) : "";
+    expWrap.style.translate = T6 > 0 ? `0 ${(-70 * e6).toFixed(1)}px` : "";
+    cert.style.visibility = T6 > 0 ? "visible" : "hidden"; cert.style.opacity = e6.toFixed(3);
+    cert.style.setProperty("--rise", ((1 - e6) * 60).toFixed(1) + "px");
+    if (T6 >= 1) exp.style.visibility = "hidden";
+    // 7) Malam: seperti roda siang-malam. Layar tetap diam; garis batas siang|malam berputar dari poros jauh di bawah layar,
+    //    menyapu dari kanan ke kiri, isi kartu memudar.
+    shown6 = T6 >= 1 ? shown6 + dt : 0;
+    T7 = p >= STORY.night && shown6 >= .4 ? Math.min(1, T7 + dt / STORY.nightTime) : (p < STORY.night ? Math.max(0, T7 - dt / (STORY.nightTime * .6)) : T7);
+    const e7 = T7 < .5 ? 4 * T7 * T7 * T7 : 1 - Math.pow(-2 * T7 + 2, 3) / 2;   // pelan–cepat–pelan
+    night.style.visibility = T7 > 0 ? "visible" : "hidden";
+    night.style.setProperty("--d", (75 - 150 * e7).toFixed(2));       // sudut garis batas (derajat dari atas)
+    certWrap.style.opacity = T7 > 0 ? Math.max(0, 1 - e7 * 2.2).toFixed(3) : "";
+    if (T7 >= 1) cert.style.visibility = "hidden";
+    nightTitle.classList.toggle("show", T7 >= .85 && T8 < .3);
+    // 8) Projects: cahaya emas dari terowongan membesar, lalu scene Projects terbuka melingkar dari mulut terowongan
+    const inTunnel = !!window.NINE_IN;
+    T8 = p >= STORY.proj && T7 >= 1 && inTunnel ? Math.min(1, T8 + dt / STORY.projTime) : (p < STORY.proj || !inTunnel ? Math.max(0, T8 - dt / (STORY.projTime * .6)) : T8);
+    const [tx, ty] = coverPt(.83, .62, innerWidth, night.clientHeight || innerHeight, 1344 / 756);
+    proj.style.visibility = T8 > 0 ? "visible" : "hidden"; proj.style.opacity = T8 > 0 ? "1" : "0";
+    const r8 = Math.max(0, (T8 - .25) / .75), R8 = Math.hypot(innerWidth, innerHeight) * 1.25 + innerHeight * .14;
+    proj.style.setProperty("--r", (r8 * r8 * (3 - 2 * r8) * R8).toFixed(1) + "px");
+    [proj, projFlash].forEach((el) => { el.style.setProperty("--px", tx.toFixed(0) + "px"); el.style.setProperty("--py", ty.toFixed(0) + "px"); });
+    projFlash.style.opacity = (T8 < .35 ? T8 / .35 : Math.max(0, 1 - (T8 - .35) / .6)).toFixed(3);   // cahaya terowongan menyala dulu, lalu Projects terbuka
+    window.NINE_WALK = Math.max(0, Math.min(1, (p - STORY.nineWalk[0]) / (STORY.nineWalk[1] - STORY.nineWalk[0])));   // rubah ekor sembilan berjalan ke terowongan
 
     // rubah duduk: diganti rubah berjalan; tanpa WebGL, gambar duduk ikut bergeser sebagai cadangan
     const speed = Math.min(1, Math.abs(v) / 140);
@@ -660,15 +696,17 @@ const STORY = {
     text.style.opacity = fade.toFixed(2); text.style.visibility = fade ? "" : "hidden";
     // menu aktif selama di dalam cerita
     if (scrollY < track.offsetTop + len() + innerHeight * .5) {
-      const id = b < .5 ? "#home" : "#about";   // scene 2 & 3 = About Me
+      const id = T7 > .5 ? "#projects" : b < .5 ? "#home" : "#about";   // scene 2–6 = About Me, scene 7 (malam) = Projects
       links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
     }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
   // tautan ke #home / #about = gulir ke titik cerita yang sesuai
-  const goto = (id) => scrollTo({ top: track.offsetTop + (id === "#about" ? len() * .675 : 0), behavior: "smooth" }); // About = di balik pintu (scene 3)
+  const goto = (id) => scrollTo({ top: track.offsetTop + (id === "#about" ? len() * 0.4225 : 0), behavior: "smooth" }); // About = di balik pintu (scene 3)
   document.querySelectorAll('a[href="#home"],a[href="#about"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goto(a.getAttribute("href")); }));
+  document.querySelectorAll('.menu a[href="#projects"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault();
+    scrollTo({ top: track.offsetTop + len() * (STORY.night + .02), behavior: "smooth" }); }));   // Projects = scene malam
   $("storyBtn").addEventListener("click", (e) => { e.preventDefault(); goto("#about"); });
 })();
 
@@ -714,7 +752,7 @@ const io = new IntersectionObserver((entries) => {
     if (en.isIntersecting) links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
   });
 }, { threshold: .55 });
-links.forEach((a) => { const h = a.getAttribute("href"); if (h === "#home" || h === "#about") return; // diatur oleh CERITA
+links.forEach((a) => { const h = a.getAttribute("href"); if (h === "#home" || h === "#about" || h === "#projects") return; // diatur oleh CERITA
   const s = document.querySelector(h); if (s) io.observe(s); });
 
 
@@ -802,7 +840,13 @@ const EDU_DETAILS = {
     const secs = d.sections || [{ text: d.text }, { label: "Highlights", list: d.list }];
     secs.forEach((x) => {
       const w = x.label ? sec4(x.label) : (() => { const e = document.createElement("div"); e.className = "edu-m-sec"; body.appendChild(e); return e; })();
-      if (x.chips) { const c = document.createElement("div"); c.className = "edu-chips"; x.chips.forEach((t) => { const s = document.createElement("span"); s.textContent = t; c.appendChild(s); }); w.appendChild(c); }
+      if (x.chips) { const c = document.createElement("div"); c.className = "edu-chips";
+        x.chips.forEach((t, k) => { const s = document.createElement("span"); s.textContent = t; if (x.max && k >= x.max) s.hidden = true; c.appendChild(s); });
+        // terlalu banyak skill: tampilkan beberapa dulu, sisanya muncul saat "+N skills" diklik
+        if (x.max && x.chips.length > x.max) { const m = document.createElement("button"); m.type = "button"; m.className = "edu-chip-more";
+          m.textContent = `+${x.chips.length - x.max} skills`;
+          m.addEventListener("click", () => { c.querySelectorAll("span[hidden]").forEach((s) => s.hidden = false); m.remove(); }); c.appendChild(m); }
+        w.appendChild(c); }
       if (x.text) { const p = document.createElement("p"); p.textContent = x.text; w.appendChild(p); }
       if (x.list) { const ul = document.createElement("ul"); x.list.forEach((t) => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }); w.appendChild(ul); }
       if (x.docs) x.docs.forEach((dc) => { const a = document.createElement("button"); a.type = "button"; a.className = "edu-thesis";
@@ -820,7 +864,7 @@ const EDU_DETAILS = {
       else if (pos) im.style.objectPosition = pos;
       $("eduMFrame").insertBefore(im, $("eduMCount"));
       const dt = document.createElement("i"); dt.addEventListener("click", () => show(k)); $("eduMDots").appendChild(dt); });
-    dlg.classList.toggle("wide-text", !!d.wide && !slides.length);
+    dlg.classList.toggle("wide-text", !!d.wide && !slides.length); dlg.classList.toggle("plain", !!d.plain); dlg.classList.toggle("deck", !!d.deck);
     show(0); dlg.showModal();
   };
   sec.querySelectorAll(".edu-more").forEach((b) => b.addEventListener("click", () => { const d = EDU_DETAILS[b.dataset.d]; if (d) openDetail(d); }));
@@ -929,4 +973,557 @@ const EXPERIENCE = [
   const box = $("expSparkles");
   for (let i = 0; i < 30; i++) { const el = document.createElement("span"), sz = rand(2, 5); el.className = i % 4 ? "sparkle" : "sparkle star";
     el.style.cssText = `left:${rand(0, 100)}%;top:${rand(4, 96)}%;width:${i % 4 ? sz : sz * 3}px;height:${i % 4 ? sz : sz * 3}px;--d:${rand(2.2, 5)}s;--delay:${-rand(0, 5)}s`; box.appendChild(el); }
+})();
+
+/* ==========================================================
+   SCENE 5 — RUBAH MENGGELINDING di belakang kartu Experience.
+   Muncul otomatis 1x tiap scene Experience tampil penuh (tanpa perlu kursor).
+   Jalurnya mengikuti garis yang digambar: dari kanan atas, meliuk ke kiri bawah, keluar layar kiri.
+   ========================================================== */
+(function () {
+  const el = document.getElementById("expRoll"), sec = document.getElementById("experience");
+  if (!el || !sec) return;
+  const ROLL = {
+    // titik jalur (0..1 dari lebar & tinggi layar)
+    path: [[.86, -.18], [.87, .17], [.75, .28], [.53, .35], [.40, .47], [.35, .61], [.27, .73], [.08, .78], [-.2, .72]],
+    dur: 5.4,     // detik per gelindingan
+    gap: .7,      // jeda antar gelindingan
+    times: 1,     // berapa kali
+    spin: 1,      // 1 = berputar sesuai jarak tempuh (menggelinding sungguhan)
+  };
+  const P = ROLL.path, N = P.length - 1;
+  const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+  function pt(u) {   // Catmull-Rom di sepanjang jalur
+    const f = Math.min(N - 1e-6, Math.max(0, u * N)), i = Math.floor(f), t = f - i;
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N, i + 2)];
+    return [cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t)];
+  }
+  // panjang jalur (px) dihitung ulang tiap ukuran layar berubah, untuk putaran gelinding
+  let lens = [], W = 0, H = 0;
+  function measure() {
+    W = innerWidth; H = innerHeight; lens = [0]; let prev = pt(0), acc = 0;
+    for (let k = 1; k <= 200; k++) { const q = pt(k / 200); acc += Math.hypot((q[0] - prev[0]) * W, (q[1] - prev[1]) * H); lens.push(acc); prev = q; }
+  }
+  addEventListener("resize", measure); measure();
+  let state = "idle", t0 = 0;
+  function frame(ms) {
+    requestAnimationFrame(frame);
+    const vis = sec.style.visibility === "visible" && parseFloat(sec.style.opacity || "0") > .98;
+    if (!vis) { if (state !== "idle") { state = "idle"; el.style.opacity = 0; } return; }
+    if (state === "idle") { state = "run"; t0 = ms; }
+    if (state !== "run") return;
+    const T = (ms - t0) / 1000, cyc = ROLL.dur + ROLL.gap, k = Math.floor(T / cyc), lt = T - k * cyc;
+    if (k >= ROLL.times) { state = "done"; el.style.opacity = 0; return; }
+    if (lt > ROLL.dur) { el.style.opacity = 0; return; }
+    const s = lt / ROLL.dur;
+    const uu = Math.min(1, Math.max(0, s * .25 + (1 - Math.pow(1 - s, 1.6)) * .75));
+    const p = pt(uu), size = el.offsetWidth || 200, R = size * .42;
+    const dist = lens[Math.round(uu * 200)];
+    const ang = -dist / R * ROLL.spin * 57.3;            // ke kiri = berputar berlawanan jarum jam
+    const tilt = Math.sin(dist / R) * 28;                 // goyangan ke dalam layar: kesan 3D saat berguling
+    const sq = 1 + Math.sin(dist / R * 2) * .06;          // sedikit memipih-memanjang tiap putaran
+    el.style.transform = `translate(${(p[0] * W - size / 2).toFixed(1)}px,${(p[1] * H - size / 2).toFixed(1)}px) perspective(700px) rotateY(${tilt.toFixed(1)}deg) rotate(${ang.toFixed(1)}deg) scale(${sq.toFixed(3)},${(2 - sq).toFixed(3)})`;
+    el.style.opacity = Math.min(1, s * 8, (1 - s) * 8).toFixed(3);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ==========================================================
+   SCENE 6 — LICENSES & CERTIFICATIONS
+   Kartu dibuat dari CERTS di bawah. Tambah sertifikat baru = tambah satu objek.
+   img: gambar sertifikat (assets/certs/<id>.jpg, thumbnail <id>-t.jpg), pdf: dokumen asli (opsional),
+   verify: tautan "Show credential" (opsional). Kategori dipakai untuk tab filter.
+   ========================================================== */
+const CERT_LOGO = { coursera: "./assets/certs/logo-coursera.png", linkedin: "./assets/certs/logo-linkedin.png",
+  bnsp: "./assets/certs/logo-bnsp.png", dskola: "./assets/logo-dskola.png" };
+const CERT_CATS = ["Data & Analytics", "Business & Project", "Design"];
+const CERTS = [
+  { id: "ba", title: "Business Analysis & Process Management", issuer: "Coursera", logo: "coursera", date: "Oct 2025", cred: "YVF628YYXSHA", type: "Project Certificate",
+    learn: ["Analyze business processes and find solutions to existing business problems", "Define your business processes, their objectives and how they flow within the organizational context", "Evaluate the current business from a process view, break down the problems, and find an applicable business solution."],
+    cat: "Business & Project", skills: ["Business Process Modeling", "Business Process", "Computer Literacy", "Business Analysis", "Process Analysis", "Stakeholder Analysis", "Process Modeling", "Process Management"], verify: "https://coursera.org/verify/YVF628YYXSHA" },
+  { id: "jira", title: "Get started with Jira", issuer: "Coursera", logo: "coursera", date: "Oct 2025", cred: "7B595J62A19L", type: "Project Certificate",
+    learn: ["Create an agile project in Jira", "Set up and manage a Kanban board with epics, tasks and WIP limits", "Manage workflow and roadmap to plan and execute"],
+    cat: "Business & Project", skills: ["Issue Tracking", "Agile Software Development", "Project Management Software", "Kanban Principles", "Jira (Software)", "Agile Project Management", "Agile Methodology", "Workflow Management"], verify: "https://coursera.org/verify/7B595J62A19L" },
+  { id: "pbi-model", title: "Data Modeling in Power BI", issuer: "Coursera", by: "Microsoft", logo: "coursera", date: "Mar 2024", cred: "BDXPUGJH6NW5", type: "Course Certificate",
+    learn: ["How to form a model using a Star Schema.", "How to write calculations DAX to create elements and analysis in Power BI.", "How to optimize performance in a Power BI model."],
+    cat: "Data & Analytics", skills: ["Business Metrics", "Data Analysis Expressions (DAX)", "Data Modeling", "Analysis", "Data Analysis", "Star Schema", "Data Visualization", "Performance Tuning", "Model Optimization", "Power BI"], verify: "https://coursera.org/verify/BDXPUGJH6NW5" },
+  { id: "pbi-etl", title: "Extract, Transform and Load Data in Power BI", issuer: "Coursera", by: "Microsoft", logo: "coursera", date: "Mar 2024", cred: "LPMWV32BTDQP", type: "Course Certificate",
+    learn: ["How to set up a data source and explain and configure storage modes in Power BI.", "How to prepare for data modeling by cleaning and transforming data.", "How to use profiling tools to identify data anomalies.", "How to reference queries and dataflows and use the Advanced Editor to modify code."],
+    cat: "Data & Analytics", skills: ["Power BI", "Extract, Transform, Load", "Data Cleansing", "Data Storage", "Data Import/Export", "Data Integrity", "Data Transformation", "Data Analysis"], verify: "https://coursera.org/verify/LPMWV32BTDQP", pdf: "Coursera LPMWV32BTDQP.pdf" },
+  { id: "pbi-harness", title: "Harnessing the Power of Data with Power BI", issuer: "Coursera", by: "Microsoft", logo: "coursera", date: "Feb 2024", cred: "QLHY97RBE6TH", type: "Course Certificate",
+    learn: ["How to recognize and use the key data analysis components of Microsoft Power BI.", "Understand a Power BI data analyst’s skills, tasks, and tools.", "Describe the different stages in the data analysis process that result in data-driven decisions."],
+    cat: "Data & Analytics", skills: ["Data Analysis", "Data-Driven Decision-Making", "Extract, Transform, Load", "Data Cleansing", "Data Transformation", "Power BI", "Business Intelligence", "Data Integrity", "Data Collection"], verify: "https://coursera.org/verify/QLHY97RBE6TH" },
+  { id: "excel", title: "Preparing Data for Analysis with Microsoft Excel", issuer: "Coursera", by: "Microsoft", logo: "coursera", date: "Feb 2024", cred: "M5HCNZZ8ZEPR", type: "Course Certificate",
+    learn: ["NEW [optional] introduction to Generative AI"],
+    cat: "Data & Analytics", skills: ["Data Cleansing", "Data Entry", "Power BI", "Data Manipulation", "Excel Formulas", "Data Analysis", "Spreadsheet Software", "Microsoft Excel", "Data Transformation"], verify: "https://coursera.org/verify/M5HCNZZ8ZEPR" },
+  { id: "bnsp", title: "Associate Data Scientist", issuer: "Badan Nasional Sertifikasi Profesi (BNSP)", short: "BNSP", logo: "bnsp", date: "Jan 2024", cred: "TIK 1565 02724 2024", type: "Certificate of Competence",
+    cat: "Data & Analytics", skills: ["Data Validation", "Data Cleaning", "Data Modeling", "Data Analysis", "Data Profiling", "Data Collection", "Data Wrangling", "Model Evaluation"], pdf: "BNSP DS Certification - Inne Andarini.pdf", tall: true },
+  { id: "linkedin-pbi", title: "Power BI: Dashboards for Beginners", issuer: "LinkedIn Learning", logo: "linkedin", date: "Jan 2024",
+    cred: "bdb9d7035d8a106f33591bb1772b7d6572ca462adf37719609674054b4f74e62", type: "Course Completion", cat: "Data & Analytics", skills: ["Dashboards", "Microsoft Power BI"] },
+  { id: "dskola", title: "Data Science", issuer: "Digital Skola", logo: "dskola", date: "Jan 2024", cred: "669/BC/GRD/DS31/I/2024", type: "Bootcamp • Certificate of Graduation",
+    cat: "Data & Analytics", skills: ["Google Data Studio", "PostgreSQL", "Thinking Skills", "Data Visualization", "Python (Programming Language)", "Data Storytelling", "Data Analysis"],
+    docs: [{ url: "./assets/Report_DigitalSkola_Inne.pdf", title: "Final Report - Inne Andarini Herdianti", note: "PDF • open report", file: "Final Report - Inne Andarini Herdianti.pdf" }] },
+  { id: "gd-fund", title: "Fundamentals of Graphic Design", issuer: "Coursera", by: "California Institute of the Arts", logo: "coursera", date: "Dec 2021", cred: "UBXKBCRDDYJT", type: "Course Certificate",
+    learn: ["Master the fundamentals of color theory by implementing visual rhythm and repeating patterns within professional design projects.", "Apply principles of composition and visual hierarchy using scale, weight, direction, texture, and spatial awareness.", "Develop professional typography skills through precise text typesetting and creative experimentation with letterforms.", "Practice advanced imagemaking by creating a series of original visuals using diverse analog and digital design techniques."],
+    cat: "Design", skills: ["Image Analysis", "Design Strategies", "Graphic Design", "Color Theory", "Visual Design", "Design Reviews", "Design Elements And Principles", "Creativity", "Graphic and Visual Design Software", "Design", "Creative Thinking", "Conceptual Design"], verify: "https://coursera.org/verify/UBXKBCRDDYJT", pdf: "Coursera UBXKBCRDDYJT.pdf" },
+  { id: "gd", title: "Graphic Design", issuer: "Coursera", by: "University of Colorado Boulder", logo: "coursera", date: "Sep 2021", cred: "LLWFWU8FYLBE", type: "Course Certificate",
+    learn: ["Apply inspired design ideas to your own work."],
+    cat: "Design", skills: ["Design Software", "Design", "Design Strategies", "Graphic and Visual Design Software", "Graphics Software", "Typography", "Color Theory", "Adobe Photoshop", "Graphic Design", "Design Reviews", "Graphic and Visual Design", "Layout Design"], verify: "https://coursera.org/verify/LLWFWU8FYLBE", pdf: "Coursera LLWFWU8FYLBE.pdf" },
+];
+(function certScene() {
+  const sec = $("certs"); if (!sec) return;
+  const track = $("certTrack"), tabs = $("certTabs"), search = $("certSearch"), empty = $("certEmpty");
+  const wrap = sec.querySelector(".cert-wrap"), rail = sec.querySelector(".cert-rail");
+  const img = (c, t) => `./assets/certs/${c.id}${t ? "-t" : ""}.jpg`;
+  const logoOf = (c) => CERT_LOGO[c.logo];
+  $("certTotal").textContent = CERTS.length + " Total";
+  let cat = "All", q = "";
+
+  function detail(c) {
+    const secs = [];
+    if (c.learn) secs.push({ label: "What I Learned", list: c.learn });
+    if (c.skills && c.skills.length) secs.push({ label: "Skills", chips: c.skills.concat(c.more ? [`+${c.more} skills`] : []), max: 3 });
+    if (c.cred) secs.push({ label: "Credential ID", text: c.cred });
+    const docs = [];
+    if (c.pdf) docs.push({ url: `./assets/certs/${c.id}.pdf`, title: c.pdf.replace(/\.pdf$/i, ""), note: "PDF • open certificate", file: c.pdf });
+    if (c.docs) docs.push(...c.docs);
+    if (docs.length) secs.push({ label: "Documents", docs });
+    if (c.verify) secs.push({ label: "Verification", link: "Show credential", href: c.verify, cta: c.verify.replace("https://", "") + " ↗" });
+    if (c.noImg) secs.push({ text: "Certificate image will be added soon." });
+    openDetail({ plain: true, logo: logoOf(c), title: c.title, kicker: c.date ? "Issued " + c.date : c.cat, wide: true,
+      sub: [c.issuer, c.by && "offered by " + c.by].filter(Boolean).join(" • ") || c.cat,
+      meta: [c.cat, c.type].filter(Boolean),
+      photos: c.noImg ? [] : [[img(c), c.title, "contain"]], sections: secs });
+  }
+
+  function card(c, i) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "cert-card"; b.style.setProperty("--i", i);
+    b.innerHTML = `<div class="cert-thumb${c.noImg ? " ph" : ""}">${c.noImg ? "" : `<img loading="lazy" alt="">`}<span class="cert-cat"></span></div>
+      <div class="cert-body"><h3></h3><div class="cert-iss"><span></span></div><div class="cert-chips"></div><span class="edu-more cert-more">View Details <span aria-hidden="true">→</span></span></div>`;
+    if (!c.noImg) b.querySelector(".cert-thumb img").src = img(c, true);
+    b.querySelector(".cert-cat").textContent = c.cat;
+    b.querySelector("h3").textContent = c.title; b.querySelector("h3").title = c.title;
+    b.querySelector(".cert-iss span").textContent = [c.short || c.issuer, c.date].filter(Boolean).join(" • ");
+    const chips = b.querySelector(".cert-chips");
+    const sk = c.skills || [], extra = Math.max(0, sk.length - 3) + (c.more || 0);
+    sk.slice(0, 3).forEach((t) => { const s = document.createElement("span"); s.textContent = t; chips.appendChild(s); });
+    if (extra) { const s = document.createElement("span"); s.textContent = `+${extra}`; chips.appendChild(s); }
+    b.addEventListener("click", () => detail(c));
+    return b;
+  }
+
+  function render() {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const list = CERTS.filter((c) => (cat === "All" || c.cat === cat) &&
+      words.every((w) => [c.title, c.issuer, c.by, c.cat, c.cred, ...(c.skills || [])].join(" ").toLowerCase().includes(w)));
+    track.innerHTML = ""; list.forEach((c, i) => track.appendChild(card(c, i)));
+    empty.hidden = list.length > 0; track.scrollLeft = 0; fit(); arrows();
+  }
+
+  // tab kategori + jumlahnya
+  ["All", ...CERT_CATS].forEach((name) => {
+    const n = name === "All" ? CERTS.length : CERTS.filter((c) => c.cat === name).length; if (!n) return;
+    const t = document.createElement("button"); t.type = "button"; t.setAttribute("role", "tab");
+    t.innerHTML = `<span></span><i>(${n})</i>`; t.querySelector("span").textContent = name;
+    t.setAttribute("aria-selected", name === cat);
+    t.addEventListener("click", () => { cat = name; tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === t)); render(); });
+    tabs.appendChild(t);
+  });
+  search.addEventListener("input", () => { q = search.value; render(); });
+  search.addEventListener("keydown", (e) => e.stopPropagation());
+
+  // geser kartu dengan panah
+  const step = () => (track.firstElementChild ? track.firstElementChild.offsetWidth + 16 : 300);
+  $("certPrev").addEventListener("click", () => track.scrollBy({ left: -step() * 2 }));
+  $("certNext").addEventListener("click", () => track.scrollBy({ left: step() * 2 }));
+  function arrows() {
+    const max = track.scrollWidth - track.clientWidth - 2;
+    $("certPrev").disabled = track.scrollLeft <= 2; $("certNext").disabled = track.scrollLeft >= max;
+  }
+  track.addEventListener("scroll", arrows, { passive: true });
+
+  // ukuran kartu: muat di tinggi layar (tanpa scroll ke bawah), kira-kira 4 kartu terlihat di layar lebar
+  function fit() {
+    if (innerWidth <= 820) { sec.style.removeProperty("--cw"); return; }
+    const avail = rail.clientHeight - 24, wide = rail.clientWidth;
+    const byWidth = (wide - 3 * 18) / 3.5, byHeight = (avail - 190) * 1.45;
+    const cw = Math.max(200, Math.min(byWidth, byHeight, 360));
+    sec.style.setProperty("--cw", cw + "px");
+    sec.style.setProperty("--cf", Math.max(12, Math.min(15, cw / 22)) + "px");
+    arrows();
+  }
+  addEventListener("resize", fit); new ResizeObserver(fit).observe(sec);
+  render();
+
+  const box = $("certSparkles");
+  for (let i = 0; i < 24; i++) { const el = document.createElement("span"), sz = rand(2, 5); el.className = i % 4 ? "sparkle" : "sparkle star";
+    el.style.cssText = `left:${rand(0, 100)}%;top:${rand(4, 96)}%;width:${i % 4 ? sz : sz * 3}px;height:${i % 4 ? sz : sz * 3}px;--d:${rand(2.2, 5)}s;--delay:${-rand(0, 5)}s`; box.appendChild(el); }
+})();
+
+/* ==========================================================
+   SCENE 8 — PROJECTS
+   Muncul dari terowongan setelah rubah ekor sembilan masuk (STORY.proj).
+   Isi dari portofolio PDF user (assets/projects/<id>-N.jpg = halaman slide, <id>-t.jpg = gambar kartu).
+   ========================================================== */
+const PROJ_CATS = ["Machine Learning", "Dashboard & BI", "App Development"];
+// method: langkah Methodology seperti di slide (t = judul langkah, d = poin). results: blok Results (h = judul, img = gambar hasil, text/list).
+const PROJECTS = [
+  { id: "income", no: "01", cat: "Machine Learning", title: "Income Category Prediction",
+    summary: "Building a predictive model capable of predicting the income categories of potential customers to optimize the pricing strategy of the company's products.",
+    tools: ["Python", "Jupyter", "XGBoost", "Streamlit"],
+    background: "The company is currently facing difficulties in determining the appropriate pricing. Therefore, an analysis is conducted regarding the income of potential consumers by grouping them into two different categories. This is used to optimize the pricing strategy of the company's products.",
+    goals: ["Building a predictive model capable of predicting the income categories of potential customers.", "Identifying patterns between the characteristics of potential customers and their income categories.", "Understanding the influence of various variables on potential customers."],
+    method: [
+      { t: "Business Problems", d: ["Customer Analysis: Understanding customer demographics"] },
+      { t: "Data Understanding", d: ["Dataset information", "Columns Explanation", "Describe Dataset such as Numerical data and categorical data."] },
+      { t: "EDA & Data Processing", d: ["Data Preparation: Handling duplicates and Missing values.", "Data Cleaning", "Data Visualization", "Data Encoding (Label encoding and one hot encoding).", "Splitting Dataset into 2 variable (target and predictors).", "Feature Scaling"] },
+      { t: "Data Modelling", d: ["Model selection uses the K-fold Cross Validation method with a split 5 times.", "Evaluation model with hyperparameter tuning"] },
+      { t: "Model Deployment", d: ["Deploy our machine learning model using the Streamlit framework and create interactive web applications that provide valuable insights and predictions to users."] }],
+    results: [
+      { img: ["income-r1"], list: ["After evaluating several algorithmic models, we identified the best model for predicting the income levels of potential customers as XGBoost, with an ROC/AUC score of 0.75 and a mean ROC/AUC score of 0.88."] },
+      { img: ["income-r2"], list: ["Additionally, we discovered patterns between the characteristics of potential customers and their income categories. For instance, individuals with the marital status of \"Never-married,\" the relationship status of \"Not-in-family,\" and occupation in \"Other-service\" tended to have incomes <=50K.", "Variables such as marital status \"Never-married,\" relationship status \"Not-in-family,\" and occupation \"Other-service\" significantly influenced income prediction."] }],
+    links: [["Streamlit", "https://finalprojectincomef4.streamlit.app/", "You can try to input your data in the Streamlit web framework!"], ["Python Code", "https://colab.research.google.com/drive/1CejzTpMVs0mhh2x83sBZ6antmBnxgw8z?usp=sharing"], ["Data Source", "https://www.kaggle.com/datasets/tawfikelmetwally/census-income-dataset"], ["More detail", "https://www.linkedin.com/posts/inneandarini_final-project-data-science-income-category-activity-7161003566529224704-aU3a?utm_source=share&utm_medium=member_desktop"]] },
+  { id: "airline", no: "02", cat: "Dashboard & BI", title: "Airline Passenger Satisfaction Dashboard Using Power BI",
+    summary: "Analyzing airline passenger satisfaction from 2021 to 2022 to identify areas that need improvement within the aviation industry.",
+    tools: ["Power BI", "Power Query", "DAX", "Data Modeling"],
+    background: "From 2021 to 2022, data collection was conducted to analyze airline passenger satisfaction, aiming to enhance and maintain satisfaction levels among airplane passengers. This was done to gain deeper insights into the dynamics of passenger experiences and to identify areas that need improvement within the aviation industry.",
+    goals: ["Analyzing airplane passenger responses from 2021 to 2022 based on customer type, class, and the percentage of grand total response count.", "Measuring the level of airplane passenger satisfaction from 2021 to 2022 based on passengers' age, while assessing the increase or decrease in the Net Promoter Score (NPS) from the previous year to the following year for each age group.", "Analyzing the Year-over-Year Score Change based on experience category and experience attributes, the percentage of grand total count of ID by experience category, the average journey score by year and experience category, and the average of departure delay and passenger score."],
+    method: [
+      { t: "Raw Data", d: ["Raw data is extracted and then transformed using the Power Query Editor."] },
+      { t: "ETL", d: ["Once the transformation process is completed, the modified data is loaded into the Power BI data model."] },
+      { t: "Data Modelling", d: ["The airplane passenger satisfaction data table has been edited to establish a relationship with the date table, with a cardinality of \"many to one (*:1)\"."] },
+      { t: "Visualization", d: ["Adding business logic with DAX into reports and visualizations. The visualization is divided into 3 sections: passenger overview, net promoter score, and satisfaction score."] },
+      { t: "Report", d: [] }],
+    results: [
+      { h: "Passenger Overview", img: ["airline-r1"], text: "Indicates that the total number of passenger responses increased from 2021 to 2022 by 772 responses. Most of the responses are from returning passengers compared to first-time flight passengers, with business and economy classes being the most common. Age groups in their 20s, 30s, and 40s significantly contribute to the total passenger responses, while age groups 70+, 60s, and <20s have lower contributions. This suggests that further focus may be needed to understand the preferences and needs of these underrepresented age groups, as well as to adjust service strategies or product offerings to enhance their participation and satisfaction." },
+      { h: "Passenger Net Promoter Score", img: ["airline-r2"], text: "The Net Promoter Score (NPS) data from passengers, filtered by age, indicates a significant increase from 2021 to 2022, rising from 1 to 47. Passengers in their 40s and 50s recorded the highest NPS, around 50 in 2022. The Year-over-Year (YOY) changes in NPS are quite stable at around 50, with age as the variable on the x-axis. This means that there are no major fluctuations in customer satisfaction improvement from one year to the next across different age groups." },
+      { h: "Passenger Satisfaction Score", img: ["airline-r3"], list: ["The average percentage of Year-over-Year Score Change by Experience category and experience attributes is approximately 11.56%. Among the 14 experience attributes, 4 of them exceed this average growth percentage.", "The Grand Total Count of ID by Experience Category chart indicates the dominance of passenger scores between 6 to 10. This suggests that the majority of passengers provide favorable ratings for various experience attributes.", "The Line Chart Average Journey Score by Year and Experience Category depicts an increase in the average journey scores from 2021 to 2022 across various experience categories.", "Meanwhile, the Scatter Chart with Average of Departure Delay and Average of Passenger Score reveals a decrease in the relationship between average departure delay and passenger score averages."] }] },
+  { id: "credit", no: "03", cat: "Machine Learning", title: "Maximizing the Potential of Credit Scoring Data",
+    summary: "Analyzing applicant demographics and enhancing credit scoring models using Logistic Regression and LightGBM for Home Credit.",
+    tools: ["Python", "Jupyter", "LightGBM", "Logistic Regression"],
+    background: "Home Credit aims to optimize the accuracy and fairness of their credit scoring system using advanced statistical and Machine Learning methods. The goal is to ensure that creditworthy customers are not rejected and to provide loans with appropriate terms that encourage successful repayment.",
+    goals: ["To maximize the potential of credit scoring data by analyzing applicant demographics and enhancing predictive models using Logistic Regression and LightGBM."],
+    method: [{ t: "Remove Duplicates", d: [] }, { t: "Handling Missing Values", d: [] }, { t: "Correct data inconsistencies", d: [] }, { t: "Handle outliers", d: [] }],
+    methodImg: ["credit-m1"],
+    results: [
+      { h: "Income Source of Applicants", img: ["credit-r1"], list: ["Most applicants have income from employment (working) or commercial associate, indicating strong economic activity.", "A significant proportion of retirees suggests that many retirees are still applying.", "The lower numbers of civil servants and students may indicate that these groups are less active in seeking loans."] },
+      { h: "Before Hyperparameter Tuning", img: ["credit-r2"], list: ["Logistic Regression: Offers consistent performance with an AUC of 0.71 but has lower precision, indicating it might be better for initial insight and interpretability.", "LightGBM: Provides better overall performance with an AUC of 0.75 and higher recall, making it more suitable for practical deployment, especially after hyperparameter tuning."] },
+      { h: "After Hyperparameter Tuning", img: ["credit-r3"] }],
+    links: [["Full Version", "https://github.com/inneandarinii/pbi_ds"], ["More detail", "https://www.linkedin.com/posts/inneandarini_final-project-home-credit-indonesia-x-rakamin-activity-7204444939227734016-5MAo?utm_source=share&utm_medium=member_desktop"]] },
+  { id: "sales", no: "04", cat: "Dashboard & BI", title: "Monitoring Sales Performances Analyst",
+    summary: "An interactive Excel dashboard for sales performance analysis to give stakeholders comprehensive insights into sales activities.",
+    tools: ["Microsoft Excel", "Power Query", "Power Pivot", "Pivot Table"],
+    background: "In today's competitive business environment, a deep understanding of sales performance is crucial for any company. An effective dashboard for analyzing sales performance is a valuable tool for analysts to monitor and evaluate various aspects of a company's sales activities. This dashboard helps visualize complex data, allowing users to quickly identify trends, patterns, and business opportunities that may otherwise be overlooked.",
+    goals: ["Develop an interactive dashboard for sales performance analysis to provide stakeholders with comprehensive insights into sales activities.", "Enable users to monitor and evaluate key sales metrics, including total quantity, total COGS, total revenue, total profit, % profit margin, and transactions.", "Implement filters to allow users to segment data by month and country for more granular analysis."],
+    method: [
+      { t: "Data Collection & Preparation", d: ["Gather raw sales data, including fields such as Date, Product, Quantity Sold, Cost of Goods Sold (COGS), Revenue, Profit, Profit Margin, Transactions, Country, and Month.", "Clean the dataset by handling missing values, removing duplicates, and standardizing formats."] },
+      { t: "Data Structuring & Pivot Table Creation", d: ["Organize data into a structured Excel table to facilitate analysis.", "Create Pivot Tables to aggregate key sales metrics: Total Quantity, Total COGS, etc.", "Apply slicers and filters (by Month and Country) to enable dynamic analysis."] },
+      { t: "Dashboard Development", d: ["Use Pivot Charts to visualize sales performance trends.", "Arrange charts and tables in an interactive Excel dashboard layout for easy navigation."] },
+      { t: "Interactivity & Usability Enhancements", d: ["Utilize Excel Slicers & Timeline Filters to allow users to filter data dynamically by Month and Country.", "Implement Conditional Formatting to highlight high/low profit margins, top/bottom-performing products, and sales growth/decline."] }],
+    results: [{ h: "Time Analysis Dashboard", img: ["sales-r1"] }, { h: "Detail Dashboard", img: ["sales-r2"] }] },
+  { id: "superstore", no: "05", cat: "Dashboard & BI", title: "Optimizing Superstore Sales Strategies",
+    summary: "An in-depth analysis to identify key areas for improvement and develop effective strategies to enhance Superstore's performance and profitability.",
+    tools: ["PostgreSQL", "Looker Studio", "EDA", "Data Visualization"],
+    background: "Superstore is facing significant challenges in enhancing its performance and profitability. To address these challenges, an in-depth analysis is required to identify key areas for improvement and develop effective strategies for optimization.",
+    goals: ["Which product categories contribute the most to sales and profit?", "Is optimization of discount strategies necessary to increase profit?", "What is the optimal strategy for distributing stock to prevent inventory shortages?", "How can Superstore identify product returns that may affect profitability? And what steps can be taken to prevent them?"],
+    method: [
+      { t: "Business Problems", d: ["Customer Analysis: Understanding customer demographics"] },
+      { t: "Data Understanding", d: ["Dataset information", "Columns Explanation", "Describe Dataset such as Numerical data and categorical data."] },
+      { t: "EDA & Data Processing", d: ["Data Preparation: Handling duplicates and Missing values.", "Data Cleaning", "Data Visualization", "Data Encoding (Label encoding and one hot encoding).", "Splitting Dataset into 2 variable (target and predictors).", "Feature Scaling"] },
+      { t: "Data Modelling", d: ["Model selection uses the K-fold Cross Validation method with a split 5 times.", "Evaluation model with hyperparameter tuning"] },
+      { t: "Model Deployment", d: ["Deploy our machine learning model using the Streamlit framework and create interactive web applications that provide valuable insights and predictions to users."] }],
+    results: [{ h: "Dashboard", img: ["superstore-r1"], list: ["The product categories that contribute the most to sales and profit are Technology and Office Supplies.", "Discount strategies need to be optimized to increase profit by controlling the discount policies. Product discounts are expected to remain within the range of 0% to 20%. This is done to enhance profitability and prevent negative profit.", "The strategy for distributing product stock involves analyzing the quantity of products sold per category, analyzing total sales and profit per region, and reviewing monthly sales and profit trends.", "Conducting an annual product return analysis by evaluating and reassessing product quality to minimize losses and improve operational efficiency."] }] },
+  { id: "barcode", no: "06", cat: "App Development", title: "Building a Barcode Scanner Application for Food Product Using Smartphone",
+    summary: "A smartphone app that scans food barcodes and shows nutrient levels and nutrition facts, helping consumers make healthier food choices.",
+    tools: ["SAP Build Apps", "Open Food Facts API", "Barcode Scanning", "Android & iOS"],
+    background: "Building a barcode scanner application for food products using smartphones has become a relevant and significant initiative. This application is designed to provide users with easy and fast access to product information, such as nutrient level and Nutrition facts.",
+    goals: ["Utilize barcode scanning technology integrated with smartphone cameras and access food product information databases to develop an application that serves as a useful tool for consumers seeking to make healthier food choices."],
+    method: [
+      { t: "Develop an application using SAP Build APPS.", d: ["Set up a project in SAP Build Apps to create a user-friendly barcode scanner application.", "Design the UI layout for easy navigation and product information display."] },
+      { t: "Configuring Camera for Barcode Scanning", d: ["Enable camera access within the application to scan barcodes.", "Integrate barcode recognition technology to identify food products."] },
+      { t: "Connecting to a Public API", d: ["Link the application to a Public API (e.g., Open Food Facts) to fetch product details.", "Ensure secure and efficient API calls to retrieve nutritional information."] },
+      { t: "Data Retrieval and Display", d: ["Extract relevant product details like nutrient levels and ingredients from the API response.", "Present the data clearly in the app, with easy-to-read formatting and visual indicators."] },
+      { t: "Testing and Deployment", d: ["Conduct functional testing to ensure accurate scanning and data retrieval.", "Deploy the app for Android and iOS, making it accessible to users for informed food choices."] }],
+    results: [
+      { img: ["barcode-r0"], text: "An example of a barcode product used for testing scanning. After scanning the barcode product, information about the product name, nutrient level, and nutrition facts will appear." },
+      { img: ["barcode-r1"], text: "For Ocean Spray Whole Berry Cranberry Sauce, the nutritional levels indicate that:", list: ["Fat: low", "Saturated fat: low", "Sugars: high", "Nutrition facts: Energy (kcal) = 157, Protein per 100g: 0, Carbohydrates per 100g: 40, Sugars per 100g: 31.43"],
+        note: "This signifies that Ocean Spray Whole Berry Cranberry Sauce is high in sugars and carbohydrates, while low in fat and saturated fat. With only 0 grams of protein per 100 grams, this product does not significantly contribute to protein intake. With 157 calories per serving, it can be considered a relatively high-calorie source, especially if consumed in large quantities." }] },
+  { id: "itorder", no: "07", cat: "App Development", title: "Creating an IT Order Application",
+    summary: "A simple IT order application that lets users browse IT products, view details, and place orders directly through the app.",
+    tools: ["SAP Build Apps", "Front-end", "Back-end", "Web App"],
+    background: "Creating a simple IT order application simplifies the process of ordering IT products and services. Users can browse through available items, view details, and place orders directly through the app.",
+    goals: ["Enable users to input order information, including selected products, customer names, and quantities of purchase."],
+    method: [{ t: "Creating the front-end (Web App) Project", d: [], img: "itorder-m1" }, { t: "Creating the back-end (Web App) Project", d: [], img: "itorder-m2" }],
+    results: [{ img: ["itorder-r1", "itorder-r2"], list: ["On the Homepage, there is a product list available for users to browse through various products.", "On the Product Detail page, users can obtain more detailed information about the selected product, such as the product name and product ID.", "With the \"Create Order\" feature, users can quickly create a new order by clicking the button displayed on the Product Detail page."] }] },
+  { id: "covid", no: "08", cat: "Dashboard & BI", title: "Exploring COVID-19 Data and Making Interactive Dashboard",
+    summary: "An SAP Analytics Cloud dashboard for countries with the highest COVID-19 cases (Jan 2020 – Apr 2021), globally and in ASEAN, with Smart Discovery insights.",
+    tools: ["SAP Analytics Cloud", "Smart Discovery", "Data Modeling", "Dashboard"],
+    background: "Creating a dashboard for countries with the highest COVID-19 cases from January 1, 2020, to April 23, 2021, both globally and in the ASEAN region, serves a crucial purpose in monitoring and addressing this pandemic using SAP Analytics Cloud.",
+    goals: ["Creating a dashboard for countries with the highest COVID-19 cases from January 1, 2020, to April 23, 2021 on a global and ASEAN scale.", "Utilizing smart discovery features and incorporating it into a new page to assist in gaining better insights and understanding."],
+    method: [
+      { t: "Creating the First Model and Story", d: ["Import COVID-19 case data from January 1, 2020, to April 23, 2021 into SAP Analytics Cloud.", "Build the initial data model, ensuring proper structuring for global and ASEAN-level analysis."] },
+      { t: "Drilling Down to ASEAN Data", d: ["Filter and segment the dataset to focus on ASEAN countries.", "Establish hierarchical data relationships to enable drill-down analysis from global to regional insights."] },
+      { t: "Visualizing", d: ["Use appropriate charts, graphs, and maps to represent COVID-19 trends effectively."] },
+      { t: "Using Smart Discovery for Deeper Insights", d: ["Utilize SAP Smart Discovery to detect trends, anomalies, and key influencers in COVID-19 data.", "Integrate insights into a dedicated page for enhanced decision-making support."] },
+      { t: "Deployment", d: ["Validate the accuracy of data and visualizations.", "Share the dashboard with stakeholders for monitoring and policy decision-making."] }],
+    results: [
+      { h: "Dashboard for countries with the highest COVID-19 cases on a global scale.", img: ["covid-r1"], list: ["The data on new_cases per location indicates that the top five countries with the highest number of cases globally are the United States, India, Brazil, France, and Russia.", "The data on new_tests per location reveals that the top five countries with the highest number of tests conducted are the United States, India, United Kingdom, Russia, and France.", "The Positivity Rate (the ratio of positive cases to total tests conducted) for the given period stands at 9.19%.", "On March 1, 2021, the total number of COVID-19 tests conducted globally reached 5,362,186."] },
+      { h: "Dashboard for countries with the highest COVID-19 cases on a ASEAN scale.", img: ["covid-r2"], list: ["The data on new_cases per location indicates that the top five locations with the highest number of cases in the ASEAN region are Indonesia, Philippines, Malaysia, Myanmar, and Singapore.", "The data on new_tests per location reveals that the top five locations with the highest number of tests conducted in the ASEAN region are Philippines, Malaysia, Indonesia, Thailand, and Myanmar.", "The Positivity Rate for the given period in the ASEAN region stands at 10.11%. This reflects the percentage of positive COVID-19 cases out of the total tests conducted.", "On July 1, 2021, the total number of COVID-19 tests conducted in the ASEAN region reached 174,374 tests."] },
+      { h: "Using smart discovery for gaining better insights and understanding", img: ["covid-r3", "covid-r5", "covid-r4"], text: "New_cases in world: The total so far for Q2 2021 is 16,742,717. The total for Q1 2021 was 45,338,095, a decrease of 7% (3,386,547) compared to Q4 2020 (48,724,642)." }] },
+];
+(function projScene() {
+  const sec = $("projects"); if (!sec) return;
+  const track = $("projTrack"), tabs = $("projTabs"), search = $("projSearch"), empty = $("projEmpty");
+  const rail = sec.querySelector(".cert-rail");
+  $("projTotal").textContent = PROJECTS.length + " Total";
+  let cat = "All", q = "";
+  const icon = (c) => mono(c.cat === "Machine Learning" ? "ML" : c.cat === "App Development" ? "App" : "BI", "#6a4bc4", "#f0b85a");
+
+  // pop-up: dibangun ulang seperti slide portofolio (Background | Objectives, alur Methodology, Results + gambar hasil, Link)
+  const dlg = $("projModal"), body = $("pmBody");
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const ul = (items) => { const u = el("ul"); items.forEach((t) => u.appendChild(el("li", "", t))); return u; };
+  const pic = (name, alt) => { const b = el("button", "pm-fig"); b.type = "button"; b.title = "Click to zoom";
+    const im = el("img"); im.src = `./assets/projects/${name}.jpg`; im.alt = alt; im.loading = "lazy"; b.appendChild(im);
+    b.addEventListener("click", () => openDoc(im.src, alt)); return b; };
+  function detail(c) {
+    body.innerHTML = "";
+    const hero = el("header", "pm-hero"); const hi = el("img"); hi.src = `./assets/projects/${c.id}-hero.jpg`; hi.alt = ""; hero.appendChild(hi);
+    const ht = el("div", "pm-hero-txt"); ht.appendChild(el("span", "pm-no", "Project " + c.no));
+    const h2 = el("h2", "", c.title); h2.id = "pmTitle"; ht.appendChild(h2); ht.appendChild(el("p", "pm-cat", c.cat));
+    const tl = el("div", "pm-tools"); c.tools.forEach((t) => tl.appendChild(el("span", "", t))); ht.appendChild(tl);
+    hero.appendChild(ht); body.appendChild(hero);
+    const two = el("div", "pm-two");
+    const bg = el("section", "pm-card"); bg.appendChild(el("h3", "", "Background")); bg.appendChild(el("p", "", c.background)); two.appendChild(bg);
+    const ob = el("section", "pm-card"); ob.appendChild(el("h3", "", "Project Objectives")); ob.appendChild(ul(c.goals)); two.appendChild(ob);
+    body.appendChild(two);
+    const me = el("section", "pm-card pm-method"); me.appendChild(el("h3", "", "Methodology"));
+    const steps = el("ol", "pm-steps"); steps.style.setProperty("--n", c.method.length);
+    c.method.forEach((m, k) => { const li = el("li", "pm-step" + (m.d.length ? "" : " bare")); li.appendChild(el("span", "pm-num", k + 1));
+      li.appendChild(el("h4", "", m.t)); if (m.d.length) li.appendChild(ul(m.d)); if (m.img) li.appendChild(pic(m.img, m.t)); steps.appendChild(li); });
+    me.appendChild(steps);
+    if (c.methodImg) { const mf = el("div", "pm-figs pm-mfigs"); c.methodImg.forEach((n) => mf.appendChild(pic(n, "Methodology"))); me.appendChild(mf); }
+    body.appendChild(me);
+    const rs = el("section", "pm-results"); rs.appendChild(el("h3", "pm-res-h", "Results"));
+    c.results.forEach((r) => { const blk = el("div", "pm-res" + (r.text || r.list ? "" : " only-img"));
+      if (r.h) blk.appendChild(el("h4", "", r.h));
+      const figs = el("div", "pm-figs" + (r.img.length === 2 ? " multi" : "")); r.img.forEach((n) => figs.appendChild(pic(n, r.h || c.title))); blk.appendChild(figs);
+      if (r.text || r.list) { const tx = el("div", "pm-res-txt"); if (r.text) tx.appendChild(el("p", "", r.text)); if (r.list) tx.appendChild(ul(r.list));
+        if (r.note) tx.appendChild(el("p", "pm-note", r.note)); blk.appendChild(tx); }
+      rs.appendChild(blk); });
+    body.appendChild(rs);
+    if (c.links && c.links.length) { const lk = el("section", "pm-card pm-links"); lk.appendChild(el("h3", "", "Link Project"));
+      const row = el("div", "pm-link-row");
+      c.links.forEach(([t, u, note]) => { const a = el("a", "pm-link"); a.href = u; a.target = "_blank"; a.rel = "noopener";
+        a.appendChild(el("b", "", t)); a.appendChild(el("small", "", note || u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] + " ↗")); row.appendChild(a); });
+      lk.appendChild(row); body.appendChild(lk); }
+    dlg.showModal(); dlg.scrollTop = 0;
+  }
+  $("pmClose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  function card(c, i) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "cert-card proj-card"; b.style.setProperty("--i", i);
+    b.innerHTML = `<div class="cert-thumb"><img loading="lazy" alt=""><span class="cert-cat"></span></div>
+      <div class="cert-body"><h3></h3><p class="proj-sum"></p><div class="cert-chips"></div><span class="edu-more cert-more">View Details <span aria-hidden="true">→</span></span></div>`;
+    b.querySelector(".cert-thumb img").src = `./assets/projects/${c.id}-t.jpg`;
+    b.querySelector(".cert-cat").textContent = c.cat;
+    b.querySelector("h3").textContent = c.title; b.querySelector("h3").title = c.title;
+    b.querySelector(".proj-sum").textContent = c.summary;
+    const chips = b.querySelector(".cert-chips");
+    c.tools.slice(0, 3).forEach((t) => { const s = document.createElement("span"); s.textContent = t; chips.appendChild(s); });
+    if (c.tools.length > 3) { const s = document.createElement("span"); s.textContent = `+${c.tools.length - 3}`; chips.appendChild(s); }
+    b.addEventListener("click", () => detail(c));
+    return b;
+  }
+  function render() {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const list = PROJECTS.filter((c) => (cat === "All" || c.cat === cat) &&
+      words.every((w) => [c.title, c.cat, c.summary, ...c.tools].join(" ").toLowerCase().includes(w)));
+    track.innerHTML = ""; list.forEach((c, i) => track.appendChild(card(c, i)));
+    empty.hidden = list.length > 0; track.scrollLeft = 0; fit(); arrows();
+  }
+  ["All", ...PROJ_CATS].forEach((name) => {
+    const n = name === "All" ? PROJECTS.length : PROJECTS.filter((c) => c.cat === name).length; if (!n) return;
+    const t = document.createElement("button"); t.type = "button"; t.setAttribute("role", "tab");
+    t.innerHTML = `<span></span><i>(${n})</i>`; t.querySelector("span").textContent = name;
+    t.setAttribute("aria-selected", name === cat);
+    t.addEventListener("click", () => { cat = name; tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === t)); render(); });
+    tabs.appendChild(t);
+  });
+  search.addEventListener("input", () => { q = search.value; render(); });
+  search.addEventListener("keydown", (e) => e.stopPropagation());
+  const step = () => (track.firstElementChild ? track.firstElementChild.offsetWidth + 16 : 300);
+  $("projPrev").addEventListener("click", () => track.scrollBy({ left: -step() * 2 }));
+  $("projNext").addEventListener("click", () => track.scrollBy({ left: step() * 2 }));
+  function arrows() { const max = track.scrollWidth - track.clientWidth - 2;
+    $("projPrev").disabled = track.scrollLeft <= 2; $("projNext").disabled = track.scrollLeft >= max; }
+  track.addEventListener("scroll", arrows, { passive: true });
+  function fit() {
+    if (innerWidth <= 820) { sec.style.removeProperty("--cw"); return; }
+    const avail = rail.clientHeight - 24, wide = rail.clientWidth;
+    const byWidth = (wide - 3 * 18) / 3.2, byHeight = (avail - 230) * 1.45;
+    const cw = Math.max(220, Math.min(byWidth, byHeight, 380));
+    sec.style.setProperty("--cw", cw + "px");
+    sec.style.setProperty("--cf", Math.max(12, Math.min(15, cw / 22)) + "px");
+    arrows();
+  }
+  addEventListener("resize", fit); new ResizeObserver(fit).observe(sec);
+  render();
+  const box = $("projSparkles");
+  for (let i = 0; i < 30; i++) { const el = document.createElement("span"), sz = rand(2, 5); el.className = i % 4 ? "sparkle" : "sparkle star";
+    el.style.cssText = `left:${rand(0, 100)}%;top:${rand(4, 96)}%;width:${i % 4 ? sz : sz * 3}px;height:${i % 4 ? sz : sz * 3}px;--d:${rand(2.2, 5)}s;--delay:${-rand(0, 5)}s`; box.appendChild(el); }
+})();
+
+/* ==========================================================
+   SCENE 7 — BOLA CAHAYA JATUH
+   Bola bercahaya meluncur mengikuti busur (garis merah dari user: kiri atas → jalan setapak),
+   jatuh menabrak tanah, lalu muncul kubah cahaya setengah lingkaran + percikan.
+   Koordinat dalam gambar assets/bg-night.jpg (0..1).
+   ========================================================== */
+const NIGHT_ORBS = {
+  path: [[.075, -.06], [.095, .16], [.15, .33], [.24, .50], [.35, .64], [.42, .75], [.465, .835]], // busur jatuh
+  delay: 1.9,    // detik setelah layar malam mulai muncul (setelah putaran selesai)
+  fall: 1.7,     // lama jatuh (detik)
+  size: .072,    // jari-jari bola (× lebar layar)
+  dome: .3,      // jari-jari kubah cahaya (× lebar layar)
+  hold: 3,       // kubah putih terang (detik)
+  flicker: 1.1,  // lama berkelap-kelip sebelum rubah muncul (detik)
+  foxH: .42,     // tinggi rubah ekor sembilan (× tinggi layar)
+};
+(function nightOrbs() {
+  const cv = $("nightOrbs"), sec = $("night"); if (!cv) return;
+  const g = cv.getContext("2d"), IA = 1344 / 756, C = NIGHT_ORBS, P = C.path, N = P.length - 1;
+  const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+  const pt = (u) => { const f = Math.min(N - 1e-6, Math.max(0, u * N)), i = Math.floor(f), t = f - i;
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N, i + 2)];
+    return [cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t)]; };
+  let W = 0, H = 0, dpr = 1, orbs = [], domes = [], sparks = [], next = C.delay, last = 0;
+  function size() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  addEventListener("resize", size);
+  const scr = (u, v) => coverPt(u, v, W, H, IA);
+  function glow(x, y, r, a, inner = "255,250,232", outer = "185,205,255") {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r * 2.4);
+    gr.addColorStop(0, `rgba(255,255,255,${a * .9})`); gr.addColorStop(.12, `rgba(${inner},${a * .75})`);
+    gr.addColorStop(.3, `rgba(${outer},${a * .3})`); gr.addColorStop(.6, `rgba(${outer},${a * .08})`); gr.addColorStop(1, `rgba(${outer},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.4, 0, Math.PI * 2); g.fill();
+  }
+  let motes = [];
+  function frame(ms) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms;
+    if (sec.style.visibility !== "visible") { orbs = []; domes = []; sparks = []; motes = []; next = C.delay; window.NINE = null; return; }   // muncul lagi tiap kali scene malam dibuka
+    if (!W || cv.clientWidth !== W || cv.clientHeight !== H) size();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
+    next -= dt; if (next <= 0) { next = Infinity; orbs.push(   // hanya jatuh 1x
+      { t: 0, off: (Math.random() - .5) * .03, trail: [] }); }
+    const R = C.size * W;
+    orbs = orbs.filter((o) => {
+      o.t += dt / C.fall; const u = Math.pow(Math.min(1, o.t), 1.6);   // makin cepat saat jatuh
+      const [pu, pv] = pt(u), [x, y] = scr(pu + o.off * (1 - u), pv);
+      o.trail.push([x, y]); if (o.trail.length > 14) o.trail.shift();
+      o.trail.forEach(([tx, ty], k) => glow(tx, ty, R * (.12 + .4 * k / o.trail.length), .07 * k / o.trail.length));
+      glow(x, y, R * .7, .8);
+      if (o.t >= 1) {   // menabrak tanah
+        domes.push({ x, y, s: 0 });
+        for (let k = 0; k < 10; k++) { const a = Math.PI * (1.1 + Math.random() * .8), s = (.15 + Math.random() * .35) * W * .25;
+          sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: .6 + Math.random() * .6 }); }
+        return false; }
+      return true; });
+    domes = domes.filter((d) => {
+      // kubah cahaya lembut: mengembang → putih tenang ±3 detik → berkilau (butiran bintang) → rubah muncul pelan → cahaya surut
+      d.s += dt; const s = d.s, grow = 1 - Math.pow(1 - Math.min(1, s / .8), 3);
+      const T1 = .8 + C.hold, T2 = T1 + C.flicker;
+      let fade = 1;
+      if (s > T1 && s <= T2) fade = 1 - .35 * (s - T1) / C.flicker + .06 * Math.sin(s * 7);
+      else if (s > T2) fade = Math.max(0, .65 - (s - T2) / 1.8);
+      fade *= .9 + .1 * Math.sin(s * 2.2);                       // bernapas pelan
+      if (s > T2 - .6) window.NINE = { x: d.x, y: d.y, h: C.foxH * H, a: Math.min(1, (s - (T2 - .6)) / 1.6) };
+      // butiran bintang berkelip di dalam kubah, lalu naik seperti kunang-kunang
+      if (s > T1 - .5 && s < T2 + .8 && Math.random() < dt * 26) {
+        const a = Math.random() * Math.PI, rr = Math.sqrt(Math.random()) * C.dome * W * .85;
+        motes.push({ x: d.x + Math.cos(a) * rr, y: d.y - Math.sin(a) * rr * .9, t: 0, life: 1 + Math.random() * 1.2, ph: Math.random() * 6 }); }
+      const r = C.dome * W * grow;
+      // kubah: cahaya radial lembut, tanpa garis tepi; dipotong hanya oleh tanah
+      // atas: setengah bola; bawah: gradien sama tapi dipipihkan jadi genangan cahaya, jadi tidak ada garis potong
+      for (const [sy, a0, a1] of [[.92, Math.PI, 0], [.22, 0, Math.PI]]) {
+        g.save(); g.translate(d.x, d.y); g.scale(1, sy);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.1);
+        gr.addColorStop(0, `rgba(255,255,250,${.85 * fade})`); gr.addColorStop(.35, `rgba(250,250,255,${.6 * fade})`);
+        gr.addColorStop(.7, `rgba(225,232,255,${.26 * fade})`); gr.addColorStop(.88, `rgba(210,220,255,${.12 * fade})`); gr.addColorStop(1, "rgba(210,220,255,0)");
+        g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * 1.1, a0, a1 + (a1 === 0 ? 2 * Math.PI : 0)); g.closePath(); g.fill();
+        g.restore(); }
+      // cahaya memantul di tanah
+      g.save(); g.translate(d.x, d.y); g.scale(1, .2);
+      const fl = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.3);
+      fl.addColorStop(0, `rgba(255,252,238,${.55 * fade})`); fl.addColorStop(.5, `rgba(220,228,255,${.18 * fade})`); fl.addColorStop(1, "rgba(200,210,255,0)");
+      g.fillStyle = fl; g.beginPath(); g.arc(0, 0, r * 1.3, 0, Math.PI * 2); g.fill(); g.restore();
+      if (s > T2 + 2) d.keep = true;
+      return !d.keep; });
+    motes = motes.filter((m) => {
+      m.t += dt; const k = m.t / m.life, a = Math.sin(Math.PI * Math.min(1, k)) * (.6 + .4 * Math.sin(m.t * 9 + m.ph));
+      m.y -= W * .018 * dt; m.x += Math.sin(m.t * 2 + m.ph) * W * .004 * dt;
+      glow(m.x, m.y, W * .0035, a); return k < 1; });
+    sparks = sparks.filter((s) => {
+      s.t += dt; const a = Math.max(0, 1 - s.t / s.life); s.vy += W * .5 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      glow(s.x, s.y, R * .07, a * .8); return a > 0; });
+    g.globalCompositeOperation = "source-over";
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ==========================================================
+   SCENE 6: bola cahaya lewat di BELAKANG kartu sertifikat
+   (terlihat menembus kaca kartu), ikut garis merah user, 1x tiap scene dibuka.
+   ========================================================== */
+const CERT_ORB = {
+  // koordinat relatif ke area kartu (.cert-rail): 0,0 = kiri-atas kartu, 1,1 = kanan-bawah kartu
+  path: [[.03, -.62], [.037, -.405], [.107, -.152], [.21, .025], [.378, .101], [.583, .165], [.77, .253], [.9, .405], [.938, .582],
+         [.9, .709], [.77, .785], [.536, .861], [.35, .937], [.163, 1.038], [-.07, 1.165], [-.22, 1.26]],
+  delay: .8,   // detik setelah scene sertifikat tampil penuh
+  dur: 5.2,    // lama perjalanan (detik)
+  size: .072,  // jari-jari bola (× lebar layar), sama dengan bola malam
+};
+(function certOrb() {
+  const cv = $("certOrb"), sec = $("certs"), rail = sec && sec.querySelector(".cert-rail"); if (!cv || !rail) return;
+  const g = cv.getContext("2d"), C = CERT_ORB, P = C.path, N = P.length - 1;
+  const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+  const pt = (u) => { const f = Math.min(N - 1e-6, Math.max(0, u * N)), i = Math.floor(f), t = f - i;
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N, i + 2)];
+    return [cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t)]; };
+  // panjang busur → kecepatan rata sepanjang garis
+  const LUT = [0]; { let L = 0, p0 = pt(0); for (let k = 1; k <= 400; k++) { const p1 = pt(k / 400); L += Math.hypot(p1[0] - p0[0], (p1[1] - p0[1]) * .6); LUT.push(L); p0 = p1; } }
+  const byLen = (s) => { const L = s * LUT[400]; let k = 1; while (k < 400 && LUT[k] < L) k++; return (k - 1 + (L - LUT[k - 1]) / Math.max(1e-9, LUT[k] - LUT[k - 1])) / 400; };
+  let W = 0, H = 0, dpr = 1, t = -1, wait = C.delay, trail = [], last = 0;
+  function size() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  function glow(x, y, r, a) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r * 2.4);
+    gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(.2, `rgba(255,252,240,${a * .9})`);
+    gr.addColorStop(.38, `rgba(240,245,255,${a * .5})`); gr.addColorStop(.65, `rgba(220,232,255,${a * .16})`); gr.addColorStop(1, "rgba(220,232,255,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.4, 0, Math.PI * 2); g.fill(); }
+  function frame(ms) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms;
+    if (sec.style.visibility !== "visible") { if (t !== -1 || trail.length) { g.clearRect(0, 0, cv.width, cv.height); } t = -1; wait = C.delay; trail = []; return; }   // ulang tiap scene dibuka
+    if (t >= 1 && !trail.length) return;   // sudah lewat 1x
+    if (+sec.style.opacity < .98 && t < 0) return;
+    if (!W || cv.clientWidth !== W || cv.clientHeight !== H) size();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
+    if (t < 0) { wait -= dt; if (wait > 0) return; t = 0; }
+    const R = C.size * W;
+    if (t < 1) {
+      t = Math.min(1, t + dt / C.dur);
+      const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;   // pelan-cepat-pelan
+      const rc = rail.getBoundingClientRect(), sc = sec.getBoundingClientRect();
+      const [u, v] = pt(byLen(.04 + .96 * (.25 * t + .75 * e))), x = rc.left - sc.left + u * rc.width, y = rc.top - sc.top + v * rc.height;
+      trail.push([x, y, 1]);
+      const pulse = .9 + .1 * Math.sin(ms / 180);
+      glow(x, y, R * .85, pulse);
+    }
+    trail.forEach((p) => p[2] -= dt * 1.6); trail = trail.filter((p) => p[2] > 0);
+    trail.forEach(([x, y, a], k) => glow(x, y, R * (.2 + .35 * a), .14 * a * a));
+    g.globalCompositeOperation = "source-over";
+  }
+  requestAnimationFrame(frame);
 })();
