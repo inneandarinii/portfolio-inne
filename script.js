@@ -532,16 +532,17 @@ const coverPt = (u, v, W, H, IA, fx = .5) => {     // koordinat gambar (0..1) �
    ========================================================== */
 const STORY = {
   followX: .45,   // kamera mulai mengikuti saat rubah melewati posisi ini (0..1 lebar layar)
-  walkEnd: 0.355,  // progres scroll saat rubah sudah masuk seluruhnya ke balik pintu → animasi masuk pintu diputar otomatis
-  sky: 0.4899,      // progres scroll saat pindah ke scene 4 (Education): layar meredup lalu langit muncul
+  walkEnd: 0.3132,  // progres scroll saat rubah sudah masuk seluruhnya ke balik pintu → animasi masuk pintu diputar otomatis
+  sky: 0.4323,      // progres scroll saat pindah ke scene 4 (Education): layar meredup lalu langit muncul
   skyTime: 1.3,   // lama animasi pindah ke scene 4 (detik): redup dulu, lalu langit muncul
   skyWait: 1.5,
-  exp: 0.5628,      // progres scroll saat pindah ke scene 5 (Experience): latar langit sama, isi berganti
-  cert: 0.657,     // progres scroll saat pindah ke scene 6 (Licenses & Certifications)
-  night: 0.713,     // progres scroll saat pindah ke scene 7 (malam): siang berputar turun, malam berputar naik
-  nineWalk: [.774, .887], // progres scroll saat rubah ekor sembilan berjalan ke terowongan (mulai, sampai)
-  proj: .93,      // progres scroll saat scene 8 (Projects) muncul dari cahaya terowongan (setelah rubah masuk)
-  projTime: 1.5,  // lama animasi munculnya Projects (detik) // progres scroll saat rubah ekor sembilan berjalan ke terowongan (mulai, sampai)
+  exp: 0.4966,      // progres scroll saat pindah ke scene 5 (Experience): latar langit sama, isi berganti
+  cert: 0.5797,     // progres scroll saat pindah ke scene 6 (Licenses & Certifications)
+  night: 0.6291,     // progres scroll saat pindah ke scene 7 (malam): siang berputar turun, malam berputar naik
+  nineWalk: [0.6829, 0.7826], // progres scroll saat rubah ekor sembilan berjalan ke terowongan (mulai, sampai)
+  proj: 0.8206,      // progres scroll saat scene 8 (Projects) muncul dari cahaya terowongan (setelah rubah masuk)
+  projTime: 1.5,
+  portal: [.885, .975], // scroll: portal galaksi muncul (tiba-tiba) di tengah → berputar 3D sambil di-scroll → layar baru (scene 9)  // lama animasi munculnya Projects (detik) // progres scroll saat rubah ekor sembilan berjalan ke terowongan (mulai, sampai)
   nightTime: 1.8, // lama animasi putar siang → malam (detik)
   certTime: 1.1,  // lama animasi pindah ke scene 6 (detik)
   expTime: 1.1,   // lama animasi pindah ke scene 5 (detik)   // scene About Me (ID card) tampil penuh minimal sekian detik sebelum boleh pindah
@@ -554,7 +555,7 @@ const STORY = {
   doorEdge: .740,     // tepi daun pintu (batas cahaya kuning & kayu) di gambar latar: rubah hilang di balik garis ini
   steps: [.64, .71, .78], // anak tangga: mulai naik (x), sudah di atas (x), tinggi ambang pintu (y)
   insideSize: .72,    // ukuran rubah di ambang pintu
-  textFade: 0.0194,  // teks scene 1 hilang setelah progres ini
+  textFade: 0.0171,  // teks scene 1 hilang setelah progres ini
   gap: .56,       // jarak rubah dari pintu (× lebar gambar rubah)
   ground2: .895,  // garis tanah scene 2 (0..1 tinggi gambar latar)
   size2: .47,     // tinggi gambar rubah di scene 2 (× tinggi layar)
@@ -567,8 +568,8 @@ const STORY = {
   const flash = $("doorFlash"), inside = $("inside"), aboutText = about.querySelector(".about-text");
   const IA3 = 1344 / 680, lamps = [[$("lampL"), .19, .30], [$("lampR"), .763, .225]];
   const rng = (r, p) => Math.max(0, Math.min(1, (p - r[0]) / (r[1] - r[0])));
-  let fx = null, last = 0, ph = 0, T = 0, T4 = 0, shown = 0, T5 = 0, shown4 = 0, T6 = 0, shown5 = 0, T7 = 0, shown6 = 0, T8 = 0;   // T4 = jalannya animasi ke scene 4, shown = lama scene 3 tampil penuh
-  const edu = $("education"), seam = $("skySeam"), exp = $("experience"), cert = $("certs"), certWrap = $("certs").querySelector(".cert-wrap"), night = $("night"), nightTitle = $("nightTitle"), proj = $("projects"), projFlash = $("projFlash"), expWrap = exp.querySelector(".exp-wrap"), eduFx = edu.querySelectorAll(".edu-scroll,.edu-sprite,.edu-burst");   // T = jalannya animasi masuk pintu (0..1, berbasis waktu)
+  let fx = null, last = 0, ph = 0, T = 0, T4 = 0, shown = 0, T5 = 0, shown4 = 0, T6 = 0, shown5 = 0, T7 = 0, shown6 = 0, T8 = 0, PT = 0, T9 = 0, spinT = 0, psS = 0;   // T4 = jalannya animasi ke scene 4, shown = lama scene 3 tampil penuh
+  const edu = $("education"), seam = $("skySeam"), exp = $("experience"), cert = $("certs"), certWrap = $("certs").querySelector(".cert-wrap"), night = $("night"), nightTitle = $("nightTitle"), proj = $("projects"), projFlash = $("projFlash"), portal = $("portal"), portalDisc = $("portalDisc"), portalBack = $("portalBack"), scene9 = $("scene9"), portalStar = $("portalStar"), portalFlash = $("portalFlash"), projWrap = $("projects").querySelector(".cert-wrap"), projBg = $("projects").querySelector(":scope > img"), expWrap = exp.querySelector(".exp-wrap"), eduFx = edu.querySelectorAll(".edu-scroll,.edu-sprite,.edu-burst");   // T = jalannya animasi masuk pintu (0..1, berbasis waktu)
   const len = () => track.offsetHeight - innerHeight;
   const progress = () => len() > 0 ? Math.max(0, Math.min(1, (scrollY - track.offsetTop) / len())) : 0;
   const ease = (k) => k * k * (3 - 2 * k);
@@ -683,6 +684,40 @@ const STORY = {
     proj.style.setProperty("--r", (r8 * r8 * (3 - 2 * r8) * R8).toFixed(1) + "px");
     [proj, projFlash].forEach((el) => { el.style.setProperty("--px", tx.toFixed(0) + "px"); el.style.setProperty("--py", ty.toFixed(0) + "px"); });
     projFlash.style.opacity = (T8 < .35 ? T8 / .35 : Math.max(0, 1 - (T8 - .35) / .6)).toFixed(3);   // cahaya terowongan menyala dulu, lalu Projects terbuka
+    // 9) Portal galaksi: muncul tiba-tiba di tengah, berputar 3D mengikuti scroll, lalu masuk ke layar baru
+    const psT = Math.max(0, Math.min(1, (p - STORY.portal[0]) / (STORY.portal[1] - STORY.portal[0])));
+    psS += Math.sign(psT - psS) * Math.min(Math.abs(psT - psS), dt / 1.6);   // dibatasi kecepatannya: scroll cepat tetap memutar portal utuh (±1.6 dtk)
+    const ps = psS;
+    PT = p >= STORY.portal[0] && T8 >= 1 ? Math.min(1, PT + dt / .45) : Math.max(0, PT - dt / .3);
+    T9 = p >= STORY.portal[1] && PT >= 1 && psS >= .999 ? Math.min(1, T9 + dt / 1.1) : Math.max(0, T9 - dt / .7);
+    portal.style.visibility = PT > 0 ? "visible" : "hidden";
+    if (PT > 0) {
+      spinT += dt;
+      const pop = 1;
+      const tilt = Math.sin(Math.min(1, ps / .85) * Math.PI) * 58;                              // miring seperti pusaran, lalu kembali menghadap
+      const grow = .015 + .985 * (1 - Math.pow(1 - Math.min(1, ps / .55), 2.4));              // mulai dari titik kecil, membesar mengikuti scroll
+      const dive = grow * (1 + Math.pow(Math.max(0, (ps - .55) / .45), 2.2) * 9);              // akhirnya membesar memenuhi layar
+      const rot = spinT * 14 + ps * 900;
+      const cover = T9 >= .35 ? 0 : 1;                                                          // galaksi hilang di balik kilatan putih
+      portal.style.setProperty("--pa", Math.min(1, PT * 1.4) * cover);
+      const sa = PT * (1 - Math.max(0, Math.min(1, (ps - .06) / .22))) * (.72 + .28 * Math.sin(spinT * 9)) * cover;   // bintang putih berkedip, lalu mekar jadi galaksi
+      portalStar.style.opacity = sa.toFixed(3);
+      portalStar.style.transform = `translate(-50%,-50%) rotate(${(spinT * 20).toFixed(1)}deg) scale(${(.55 + Math.min(1, ps / .2) * .9 + .12 * Math.sin(spinT * 9)).toFixed(3)})`;
+      portalDisc.style.transform = `perspective(1100px) rotateX(${tilt.toFixed(2)}deg) rotate(${rot.toFixed(1)}deg) scale(${(pop * dive).toFixed(3)})`;
+      portalBack.style.transform = `perspective(1100px) rotateX(${(tilt * .8).toFixed(2)}deg) rotate(${(-rot * .55).toFixed(1)}deg) scale(${(pop * dive * 1.32).toFixed(3)})`;
+    }
+    // kartu & latar Projects ikut tersedot dan terpilin ke pusaran
+    const sk = Math.max(0, Math.min(1, ps / .62)), sks = sk * sk * (3 - 2 * sk);
+    const ox = innerWidth / 2 - projWrap.offsetLeft, oy = (proj.clientHeight || innerHeight) * .52 - projWrap.offsetTop;
+    projWrap.style.transformOrigin = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
+    projWrap.style.transform = sks > 0 ? `rotate(${(sks * 150).toFixed(1)}deg) scale(${(1 - .93 * sks).toFixed(3)})` : "";
+    projWrap.style.filter = sks > 0 ? `blur(${(sks * 5).toFixed(1)}px)` : "";
+    projWrap.style.opacity = sks > 0 ? (1 - Math.max(0, Math.min(1, (ps - .3) / .32))).toFixed(3) : "";
+    projBg.style.transform = sks > 0 ? `scale(${(1 + sks * .4).toFixed(3)}) rotate(${(sks * 22).toFixed(1)}deg)` : "";
+    // kilatan putih dari pusat galaksi → layar baru
+    portalFlash.style.opacity = (T9 < .35 ? T9 / .35 : Math.max(0, 1 - (T9 - .35) / .65)).toFixed(3);
+    portalFlash.style.visibility = T9 > 0 ? "visible" : "hidden";
+    scene9.style.visibility = T9 >= .35 ? "visible" : "hidden"; scene9.style.opacity = T9 >= .35 ? "1" : "0";
     window.NINE_WALK = Math.max(0, Math.min(1, (p - STORY.nineWalk[0]) / (STORY.nineWalk[1] - STORY.nineWalk[0])));   // rubah ekor sembilan berjalan ke terowongan
 
     // rubah duduk: diganti rubah berjalan; tanpa WebGL, gambar duduk ikut bergeser sebagai cadangan
@@ -696,30 +731,57 @@ const STORY = {
     text.style.opacity = fade.toFixed(2); text.style.visibility = fade ? "" : "hidden";
     // menu aktif selama di dalam cerita
     if (scrollY < track.offsetTop + len() + innerHeight * .5) {
-      const id = T7 > .5 ? "#projects" : b < .5 ? "#home" : "#about";   // scene 2–6 = About Me, scene 7 (malam) = Projects
+      const id = T9 > .5 ? "#contact" : T7 > .5 ? "#projects" : b < .5 ? "#home" : "#about";   // scene 2–6 = About Me, scene 7 (malam) = Projects
       links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
     }
+    stopsTick(p, dt);
     requestAnimationFrame(tick);
   }
+  // ---------- Titik berhenti tiap scene ----------
+  // Scroll terlalu cepat bisa melompati scene (mis. Projects). Saat melewati titik scene sambil turun,
+  // scroll ditahan di titik itu sampai scene tampil penuh + STOP_HOLD detik, baru boleh lanjut.
+  const STOP_HOLD = .9;
+  const STOPS = [
+    { at: () => STORY.walkEnd, ready: () => T >= 1 },                                   // About Me / ID card
+    { at: () => STORY.sky, ready: () => T4 >= 1 },                                      // Education
+    { at: () => STORY.exp, ready: () => T5 >= 1 },                                      // Experience
+    { at: () => STORY.cert, ready: () => T6 >= 1 },                                     // Licenses & Certifications
+    { at: () => STORY.night, ready: () => T7 >= 1 && !!window.NINE && window.NINE.a >= 1 },   // malam + gumiho muncul
+    { at: () => STORY.proj, ready: () => T8 >= 1 },                                     // Featured Projects
+  ].map((s) => ({ ...s, passed: false, held: 0 }));
+  let stopNow = null, stopInit = false, bypassUntil = 0;
+  window.storyBypass = (ms = 2500) => { bypassUntil = performance.now() + ms; stopNow = null; };
+  function stopsTick(p, dt) {
+    if (!stopInit) { STOPS.forEach((s) => s.passed = p > s.at() + .002); stopInit = true; }
+    if (performance.now() < bypassUntil) { STOPS.forEach((s) => s.passed = p > s.at() - .002); return; }
+    STOPS.forEach((s) => { if (p < s.at() - .006) { s.passed = false; s.held = 0; } });   // naik lagi → titik aktif lagi
+    if (!stopNow) stopNow = STOPS.find((s) => !s.passed && p >= s.at()) || null;
+    if (!stopNow) return;
+    const y = Math.ceil(track.offsetTop + len() * stopNow.at()) + 2;   // sedikit lewat titik, supaya scene di titik itu pasti terpicu
+    if (scrollY > y + 1) scrollTo({ top: y, behavior: "instant" });
+    if (p < stopNow.at() - .006) { stopNow = null; return; }     // pengunjung scroll ke atas
+    stopNow.held = stopNow.ready() ? stopNow.held + dt : 0;
+    if (stopNow.held >= STOP_HOLD) { stopNow.passed = true; stopNow = null; }
+  }
+  // selama ditahan: roda/sentuh/tombol ke bawah diabaikan (biar tidak bergetar)
+  const blockDown = (e) => { if (stopNow && performance.now() >= bypassUntil) e.preventDefault(); };
+  addEventListener("wheel", (e) => { if (e.deltaY > 0) blockDown(e); }, { passive: false });
+  let ty0 = 0; addEventListener("touchstart", (e) => { ty0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (e) => { if (e.touches[0].clientY < ty0) blockDown(e); }, { passive: false });
+  addEventListener("keydown", (e) => { if (["ArrowDown", "PageDown", " ", "End"].includes(e.key) && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) blockDown(e); });
   requestAnimationFrame(tick);
   // tautan ke #home / #about = gulir ke titik cerita yang sesuai
-  const goto = (id) => scrollTo({ top: track.offsetTop + (id === "#about" ? len() * 0.4225 : 0), behavior: "smooth" }); // About = di balik pintu (scene 3)
+  const goto = (id) => (window.storyBypass(), scrollTo)({ top: track.offsetTop + (id === "#about" ? len() * 0.3728 : 0), behavior: "smooth" }); // About = di balik pintu (scene 3)
   document.querySelectorAll('a[href="#home"],a[href="#about"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goto(a.getAttribute("href")); }));
   document.querySelectorAll('.menu a[href="#projects"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault();
-    scrollTo({ top: track.offsetTop + len() * (STORY.night + .02), behavior: "smooth" }); }));   // Projects = scene malam
+    window.storyBypass(); scrollTo({ top: track.offsetTop + len() * (STORY.night + .02), behavior: "smooth" }); }));   // Projects = scene malam
+  document.querySelectorAll('.menu a[href="#contact"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault();
+    window.storyBypass(); scrollTo({ top: track.offsetTop + len(), behavior: "smooth" }); }));   // Contact = akhir cerita (setelah portal galaksi)
   $("storyBtn").addEventListener("click", (e) => { e.preventDefault(); goto("#about"); });
 })();
 
 /* ---------- Toggle pojok bawah ---------- */
-// Sound: sekarang hanya mengganti label. Untuk musik latar, buat <audio id="bgm" src="./assets/ambient.mp3" loop>
-// lalu panggil bgm.play()/pause() di dalam handler ini (browser butuh klik user dulu untuk autoplay).
-const soundBtn = $("soundBtn");
-soundBtn.addEventListener("click", () => {
-  const on = soundBtn.getAttribute("aria-pressed") !== "true";
-  soundBtn.setAttribute("aria-pressed", on);
-  $("soundLabel").textContent = on ? "Sound: On" : "Sound: Off";
-  $("soundIcon").style.opacity = on ? 1 : .45;
-});
+// Kiri bawah: petunjuk "Scroll Slowly" (bukan tombol)
 
 // Interactive Mode: rubah menoleh mengikuti kursor + klik memunculkan percikan bintang
 const interactBtn = $("interactBtn");
@@ -752,7 +814,7 @@ const io = new IntersectionObserver((entries) => {
     if (en.isIntersecting) links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
   });
 }, { threshold: .55 });
-links.forEach((a) => { const h = a.getAttribute("href"); if (h === "#home" || h === "#about" || h === "#projects") return; // diatur oleh CERITA
+links.forEach((a) => { const h = a.getAttribute("href"); if (h === "#home" || h === "#about" || h === "#projects" || h === "#contact") return; // diatur oleh CERITA
   const s = document.querySelector(h); if (s) io.observe(s); });
 
 
@@ -1369,6 +1431,59 @@ const PROJECTS = [
   }
   addEventListener("resize", fit); new ResizeObserver(fit).observe(sec);
   render();
+  // Contact: kirim pesan lewat aplikasi email (situs statis, tanpa server), salin email, kembali ke atas
+  const CONTACT_EMAIL = "inneandarinii@gmail.com";
+  const s9Form = $("s9Form"), s9Note = $("s9Note");
+  if (s9Form) s9Form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = s9Form.elements, name = f.name.value.trim(), mail = f.email.value.trim(), msg = f.message.value.trim();
+    const bad = [[f.name, !name], [f.email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)], [f.message, !msg]];
+    bad.forEach(([el, b]) => el.classList.toggle("bad", b));
+    if (bad.some(([, b]) => b)) { s9Note.className = "s9-note"; s9Note.textContent = "Please fill in your name, a valid email and a message."; return; }
+    const subject = `Portfolio message from ${name}`, body = `${msg}\n\n${name}\n${mail}`;
+    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    s9Note.className = "s9-note ok"; s9Note.textContent = "Opening your email app… thank you for reaching out!";
+  });
+  $("s9Copy")?.addEventListener("click", async (e) => {
+    const b = e.currentTarget, t = b.querySelector("span");
+    try { await navigator.clipboard.writeText(CONTACT_EMAIL); t.textContent = "Copied"; b.classList.add("done"); }
+    catch { t.textContent = "Copy"; }
+    setTimeout(() => { t.textContent = "Copy"; b.classList.remove("done"); }, 1800);
+  });
+  $("s9Top")?.addEventListener("click", () => { window.storyBypass?.(); scrollTo({ top: 0, behavior: "smooth" }); });
+  // Contact: bintang jatuh (kepala bercahaya + ekor memudar), muncul acak di langit
+  (() => {
+    const cv = $("s9Stars"), sc = $("scene9"); if (!cv) return;
+    const g = cv.getContext("2d"); let stars = [], next = .6, last = 0;
+    const spawn = (W, H) => { const ang = (150 + Math.random() * 18) * Math.PI / 180, sp = (.55 + Math.random() * .4) * Math.max(W, 900);
+      stars.push({ x: W * (.25 + Math.random() * .8), y: H * (-.05 + Math.random() * .35), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        life: 0, dur: .9 + Math.random() * .7, len: 190 + Math.random() * 170, w: 2.4 + Math.random() * 1.8, hue: Math.random() < .3 ? 300 : 45 }); };
+    const loop = (ms) => {
+      requestAnimationFrame(loop);
+      const dt = Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms;
+      if (sc.style.visibility !== "visible") { stars = []; return; }
+      const dpr = Math.min(devicePixelRatio || 1, 2), W = sc.clientWidth, H = sc.clientHeight;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      next -= dt; if (next <= 0) { spawn(W, H); if (Math.random() < .3) spawn(W, H); next = .7 + Math.random() * 1.6; }
+      g.globalCompositeOperation = "lighter";
+      stars = stars.filter((s) => (s.life += dt) < s.dur);
+      for (const s of stars) {
+        const k = s.life / s.dur, a = Math.sin(Math.PI * Math.min(1, k * 1.15)), x = s.x + s.vx * s.life, y = s.y + s.vy * s.life;
+        const m = Math.hypot(s.vx, s.vy), tx = x - s.vx / m * s.len, ty = y - s.vy / m * s.len;
+        const gr = g.createLinearGradient(x, y, tx, ty);
+        gr.addColorStop(0, `hsla(${s.hue},100%,92%,${a})`); gr.addColorStop(.25, `hsla(${s.hue},90%,80%,${a * .45})`); gr.addColorStop(1, `hsla(${s.hue},90%,70%,0)`);
+        g.strokeStyle = gr; g.lineWidth = s.w; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
+        const hg = g.createRadialGradient(x, y, 0, x, y, s.w * 6); hg.addColorStop(0, `rgba(255,255,255,${a})`); hg.addColorStop(.3, `hsla(${s.hue},100%,85%,${a * .6})`); hg.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = hg; g.beginPath(); g.arc(x, y, s.w * 6, 0, 7); g.fill();
+      }
+      g.globalCompositeOperation = "source-over";
+    };
+    requestAnimationFrame(loop);
+  })();
+  const box9 = $("s9Sparkles");
+  if (box9) for (let i = 0; i < 40; i++) { const e = document.createElement("span"), sz = rand(2, 5); e.className = i % 4 ? "sparkle" : "sparkle star";
+    e.style.cssText = `left:${rand(0, 100)}%;top:${rand(4, 96)}%;width:${i % 4 ? sz : sz * 3}px;height:${i % 4 ? sz : sz * 3}px;--d:${rand(2.2, 5)}s;--delay:${-rand(0, 5)}s`; box9.appendChild(e); }
   const box = $("projSparkles");
   for (let i = 0; i < 30; i++) { const el = document.createElement("span"), sz = rand(2, 5); el.className = i % 4 ? "sparkle" : "sparkle star";
     el.style.cssText = `left:${rand(0, 100)}%;top:${rand(4, 96)}%;width:${i % 4 ? sz : sz * 3}px;height:${i % 4 ? sz : sz * 3}px;--d:${rand(2.2, 5)}s;--delay:${-rand(0, 5)}s`; box.appendChild(el); }
@@ -1386,8 +1501,8 @@ const NIGHT_ORBS = {
   fall: 1.7,     // lama jatuh (detik)
   size: .072,    // jari-jari bola (× lebar layar)
   dome: .3,      // jari-jari kubah cahaya (× lebar layar)
-  hold: 3,       // kubah putih terang (detik)
-  flicker: 1.1,  // lama berkelap-kelip sebelum rubah muncul (detik)
+  hold: .4,      // kubah putih terang (detik)
+  flicker: .5,   // lama berkelap-kelip sebelum rubah muncul (detik) → rubah mulai muncul ±1.1 dtk setelah jatuh, utuh ±2 dtk
   foxH: .42,     // tinggi rubah ekor sembilan (× tinggi layar)
 };
 (function nightOrbs() {
@@ -1438,7 +1553,7 @@ const NIGHT_ORBS = {
       if (s > T1 && s <= T2) fade = 1 - .35 * (s - T1) / C.flicker + .06 * Math.sin(s * 7);
       else if (s > T2) fade = Math.max(0, .65 - (s - T2) / 1.8);
       fade *= .9 + .1 * Math.sin(s * 2.2);                       // bernapas pelan
-      if (s > T2 - .6) window.NINE = { x: d.x, y: d.y, h: C.foxH * H, a: Math.min(1, (s - (T2 - .6)) / 1.6) };
+      if (s > T2 - .6) window.NINE = { x: d.x, y: d.y, h: C.foxH * H, a: Math.min(1, (s - (T2 - .6)) / .9) };
       // butiran bintang berkelip di dalam kubah, lalu naik seperti kunang-kunang
       if (s > T1 - .5 && s < T2 + .8 && Math.random() < dt * 26) {
         const a = Math.random() * Math.PI, rr = Math.sqrt(Math.random()) * C.dome * W * .85;

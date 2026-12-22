@@ -293,7 +293,7 @@
      Muncul dari cahaya terowongan setelah rubah ekor sembilan masuk (script.js, STORY.proj).
      Isi kartu & pop-up dari PROJECTS di script.js. -->
 <section class="cert proj" id="projects" aria-label="Projects">
-  <img class="hero-bg" src="./assets/bg-night.jpg" alt="" aria-hidden="true">
+  <img class="hero-bg" src="./assets/bg-projects.jpg" alt="" aria-hidden="true">
   <div class="proj-veil" aria-hidden="true"></div>
   <div class="sparkles" id="projSparkles" aria-hidden="true"></div>
   <div class="cert-wrap">
@@ -317,14 +317,58 @@
 </section>
 <div class="proj-flash" id="projFlash" aria-hidden="true"></div>
 
+<!-- ============ PORTAL GALAKSI (Projects → layar baru) ============
+     Muncul di tengah, berputar 3D mengikuti scroll (script.js, STORY.portal). -->
+<div class="portal" id="portal" aria-hidden="true">
+  <img class="portal-disc back" id="portalBack" src="./assets/portal-galaxy.webp" alt="">
+  <img class="portal-disc" id="portalDisc" src="./assets/portal-galaxy.webp" alt="">
+  <div class="portal-star" id="portalStar"></div>
+</div>
+<div class="portal-flash" id="portalFlash" aria-hidden="true"></div>
+
+<!-- ============ SCENE 9: LAYAR BARU (sementara: Contact) ============ -->
+<section class="scene9" id="scene9" aria-label="Contact">
+  <img class="s9-bg" src="./assets/bg-contact.jpg" alt="" aria-hidden="true">
+  <div class="s9-veil" aria-hidden="true"></div>
+  <canvas class="s9-stars" id="s9Stars" aria-hidden="true"></canvas>
+  <div class="sparkles" id="s9Sparkles" aria-hidden="true"></div>
+  <div class="s9-fox" aria-hidden="true"><img src="./assets/fox-contact.webp" alt=""></div>
+  <div class="s9-wrap">
+    <div class="s9-intro">
+      <p class="edu-kicker">Contact • Let's Connect
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></p>
+      <h2>Thanks for<br><span>Exploring My Work.</span><br>Let's Connect!</h2>
+      <p class="s9-lead">I hope you've enjoyed exploring my journey, projects, and experiences. Feel free to reach out — I'd love to hear from you!</p>
+      <div class="s9-links">
+        <a class="s9-link" href="mailto:inneandarinii@gmail.com">
+          <span class="s9-ic"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.4 7H19.6zM4 8.6V17h16V8.6l-8 5.5z"/></svg></span>
+          <span><small>Email</small>inneandarinii@gmail.com</span></a>
+        <button class="s9-copy" type="button" id="s9Copy" aria-label="Copy email address"><svg viewBox="0 0 24 24"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8zM5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h10V9z"/></svg><span>Copy</span></button>
+        <a class="s9-link" href="https://www.linkedin.com/in/inneandarini/" target="_blank" rel="noopener">
+          <span class="s9-ic"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></span>
+          <span><small>LinkedIn</small>in/inneandarini</span></a>
+      </div>
+    </div>
+    <form class="s9-form" id="s9Form" novalidate>
+      <h3>Send a Message</h3>
+      <label>Your Name<input name="name" type="text" placeholder="e.g. Jane Doe" required autocomplete="name"></label>
+      <label>Your Email<input name="email" type="email" placeholder="e.g. jane@example.com" required autocomplete="email"></label>
+      <label>Your Message<textarea name="message" rows="4" placeholder="What would you like to build or discuss?" required></textarea></label>
+      <button type="submit" class="s9-send"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>Send Message</button>
+      <p class="s9-note" id="s9Note" role="status"></p>
+    </form>
+  </div>
+  <button class="s9-top" type="button" id="s9Top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 4l7 7-1.4 1.4L13 7.8V20h-2V7.8l-4.6 4.6L5 11z"/></svg>Top</button>
+</section>
+
 </div>
 </div>
 
 <!-- Tombol pojok bawah: tetap terlihat di semua scene -->
-<button class="pill pill-left" id="soundBtn" type="button" aria-pressed="true">
-  <span id="soundLabel">Sound: On</span>
-  <svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-</button>
+<div class="pill pill-left scroll-hint" id="scrollHint" role="note">
+  <span>Scroll Slowly</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="sh-wheel" d="M12 7v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 21.5l2.5 1.5 2.5-1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+</div>
 <button class="pill pill-right" id="interactBtn" type="button" aria-pressed="false">
   Interactive Mode
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>
@@ -334,7 +378,6 @@
      Ganti/duplikat blok ini untuk scene About, Projects, Contact.
      id harus sama dengan href di navbar. -->
 
-<section class="scene" id="contact"><h2>Contact</h2></section>
 
 <!-- ============ POP-UP DETAIL PENDIDIKAN (isi dari EDU_DETAILS di script.js) ============ -->
 <!-- ============ POP-UP DETAIL PROJECT (isi dari PROJECTS di script.js, tata letak seperti slide portofolio) ============ -->
@@ -391,5 +434,6 @@
 <script src="./fox-spirit.js"></script>
 <script src="./fox-nine.js"></script>
 <script src="./fox-nine-walk.js"></script>
+  <script src="./fox-contact.js"></script>
 </body>
 </html>
