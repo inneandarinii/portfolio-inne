@@ -425,3 +425,69 @@ document.querySelectorAll(".sec-head h2").forEach((h) => {
 /* Skill & pendidikan: muncul berurutan saat terlihat */
 document.querySelectorAll(".skill").forEach((s, i) => s.style.setProperty("--k", i));
 document.querySelectorAll(".edu").forEach((s, i) => s.style.setProperty("--k", i));
+
+/* ==========================================================
+   PENGUNJUNG: pop-up kanan atas + catat kunjungan
+   Kunjungan dikirim ke /api/visit (Vercel Function) → Google Sheet milik Inne.
+   Buka situs dengan ?me=1 sekali agar kunjungan sendiri tidak ikut tercatat (?me=0 untuk membatalkan).
+   ========================================================== */
+const VISITOR = { popup: true, delay: 2600, endpoint: "/api/visit" };
+(function visitor() {
+  const qs = new URLSearchParams(location.search);
+  try { if (qs.get("me") === "1") localStorage.setItem("ia_me", "1"); if (qs.get("me") === "0") localStorage.removeItem("ia_me"); } catch (e) {}
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  const isMe = store("ia_me") === "1";
+  let id = store("ia_vid"); if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store("ia_vid", id); }
+  const first = !sessionStorage.getItem("ia_seen"); sessionStorage.setItem("ia_seen", "1");
+  const visits = +(store("ia_visits") || 0) + (first ? 1 : 0); if (first) store("ia_visits", visits);
+  const base = { visitor: id, visits, page: location.pathname + location.hash, referrer: document.referrer ? new URL(document.referrer).hostname : "",
+    screen: `${screen.width}x${screen.height}`, lang: navigator.language, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  const send = (extra) => isMe ? Promise.resolve(null) :
+    fetch(VISITOR.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, ...extra }), keepalive: true })
+      .then((r) => r.ok ? r.json() : null).catch(() => null);
+
+  const geo = first ? send({ type: "visit" }) : Promise.resolve(null);
+  if (!VISITOR.popup) return;
+
+  // tombol kecil di kanan atas untuk membuka pop-up kapan saja
+  const pill = el("button", "visit-pill", `<span aria-hidden="true">💗</span> Rate my portfolio`);
+  pill.type = "button"; document.body.appendChild(pill);
+  let lastGeo = null, box = null;
+  const showPill = (on) => pill.classList.toggle("on", on);
+  pill.addEventListener("click", () => openPop(lastGeo));
+  geo.then((g) => { lastGeo = g;
+    if (!store("ia_named")) setTimeout(() => openPop(g), VISITOR.delay); else setTimeout(() => showPill(true), 1200); });
+
+  function openPop(g) {
+    if (box) return; showPill(false);
+    const place = g && (g.city || g.country) ? [g.city, regionName(g.country)].filter(Boolean).join(", ") : "";
+    box = el("aside", "visit-pop", `
+      <button class="vp-x" type="button" aria-label="Close">×</button>
+      <div class="vp-hi"><span class="vp-wave" aria-hidden="true">👋</span><div>
+        <b>Hi${place ? `, visitor from ${esc(place)}` : " there"}!</b>
+        <p>${visits > 1 ? `Welcome back! It really makes me happy to see you here again 💗` : "Thank you for visiting my portfolio. It really makes me happy 💗"}</p></div></div>
+      <form class="vp-form"><label>How do you like my portfolio?</label>
+        <div class="vp-stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="false" aria-label="${n} star${n > 1 ? "s" : ""}" data-n="${n}">★</button>`).join("")}<span class="vp-rate"></span></div>
+        <textarea name="note" rows="2" maxlength="300" placeholder="Any feedback? (optional)"></textarea>
+        <input name="name" maxlength="80" placeholder="Your name (optional)" autocomplete="name">
+        <div class="vp-row"><button class="btn btn-primary btn-sm" type="submit">Send feedback</button><button class="vp-skip" type="button">Maybe later</button></div></form>`);
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Welcome");
+    document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("on"));
+    const me = box, close = () => { me.classList.remove("on"); setTimeout(() => { me.remove(); if (box === me) box = null; showPill(true); }, 400); };
+    box.querySelector(".vp-x").onclick = close; box.querySelector(".vp-skip").onclick = close;
+    const LABEL = ["", "Needs work", "Okay", "Good", "Great", "Love it!"];
+    let rating = 0; const stars = [...box.querySelectorAll(".vp-stars button")], lab = box.querySelector(".vp-rate");
+    const paint = (n) => stars.forEach((b, k) => b.classList.toggle("on", k < n));
+    stars.forEach((b) => { const n = +b.dataset.n;
+      b.onmouseenter = () => { paint(n); lab.textContent = LABEL[n]; };
+      b.onclick = () => { rating = n; stars.forEach((x) => x.setAttribute("aria-checked", x === b)); paint(n); lab.textContent = LABEL[n]; box.querySelector(".vp-form").classList.remove("need"); }; });
+    box.querySelector(".vp-stars").onmouseleave = () => { paint(rating); lab.textContent = LABEL[rating]; };
+    box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault();
+      const f = new FormData(e.target), name = String(f.get("name") || "").trim(), note = String(f.get("note") || "").trim();
+      if (!rating && !note) { e.target.classList.add("need"); lab.textContent = "Tap a star to rate"; return; }
+      send({ type: "feedback", rating, name, note }); store("ia_named", "1");
+      box.querySelector(".vp-form").innerHTML = `<p class="vp-thanks">Thank you${name ? `, <b>${esc(name)}</b>` : ""}! 💗 Your feedback means a lot to me.</p>`;
+      setTimeout(close, 4000); });
+  }
+  function regionName(c) { try { return c ? new Intl.DisplayNames(["en"], { type: "region" }).of(c) : ""; } catch (e) { return c; } }
+})();
